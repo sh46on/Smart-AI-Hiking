@@ -1,0 +1,297 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    :root{
+        --card-bg: rgba(255, 255, 255, 0.7);
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --soft-shadow: 0 6px 18px rgba(15,23,42,0.06);
+        --radius: 12px;
+        --gap: 1.25rem;
+    }
+
+    .container.py-4 { max-width: 1200px; }
+
+    .dashboard-title {
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        margin-bottom: 1.25rem;
+        color: #0f172a;
+    }
+
+    /* Grid */
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: var(--gap);
+        align-items: stretch;
+    }
+
+    .chart-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--soft-shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-height: 250px;
+        margin-bottom: 30px;
+
+    }
+
+    .chart-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .chart-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .chart-meta {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    /* Consistent canvas sizing */
+    .chart-wrap {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .chart-wrap canvas {
+        width: 100% !important;
+        height: 240px !important;
+    }
+
+    /* Small responsive adjustments */
+    @media (max-width: 420px){
+        .chart-wrap canvas { height: 200px !important; }
+        .chart-title { font-size: 15px; }
+    }
+</style>
+
+<div class="container py-4">
+    <h2 class="dashboard-title text-center">Admin Dashboard Analytics</h2>
+
+    <div class="analytics-grid">
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Trending Treks (Hike Plans)</div>
+                    <div class="chart-meta">Most planned treks in the last 30 days</div>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="trendingTrailsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Hazards Per Trail</div>
+                    <div class="chart-meta">Reported hazards count per trail</div>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="hazardsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">SOS Logs (Monthly Trends)</div>
+                    <div class="chart-meta">Track emergency signals over months</div>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="sosChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Wildlife Risk Distribution</div>
+                    <div class="chart-meta">Proportion of risk levels reported (0-5)</div>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Achievements (Top Users)</div>
+                    <div class="chart-meta">Top contributors by achievements</div>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="achievementsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Review Rating Distribution</div>
+                    <div class="chart-meta">User ratings spread</div>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="reviewChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Utility to build JS arrays from Django loops without trailing commas
+    function djLabels(items){ return items; }
+    // Color palette
+    const PALETTE = [
+        '#2563EB','#10B981','#F59E0B','#EF4444','#8B5CF6','#06B6D4','#F97316','#7C3AED','#E11D48'
+    ];
+
+    // Chart defaults
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: {boxWidth:12, padding:8} },
+            tooltip: { mode: 'index', intersect: false }
+        }
+    };
+
+    // Trending Trails
+    new Chart(document.getElementById('trendingTrailsChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for t in trending_trails %}"{{ t.name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Hike Plans',
+                data: [{% for t in trending_trails %}{{ t.plan_count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: PALETTE.slice(0, {% if trending_trails|length %}{{ trending_trails|length }}{% else %}1{% endif %}),
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: Object.assign({}, commonOptions, {
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true }
+            }
+        })
+    });
+
+    // Hazards per Trail
+    new Chart(document.getElementById('hazardsChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for t in hazard_per_trail %}"{{ t.name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Hazards',
+                data: [{% for t in hazard_per_trail %}{{ t.hazard_count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(239,68,68,0.9)',
+                borderRadius: 6
+            }]
+        },
+        options: Object.assign({}, commonOptions, {
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true }
+            }
+        })
+    });
+
+    // SOS Logs Monthly
+    new Chart(document.getElementById('sosChart'), {
+        type: 'line',
+        data: {
+            labels: [{% for m in sos_monthly %}"{{ m.month|date:'M Y'|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'SOS Logs',
+                data: [{% for m in sos_monthly %}{{ m.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                borderColor: '#2563EB',
+                backgroundColor: 'rgba(37,99,235,0.08)',
+                tension: 0.25,
+                pointRadius: 4
+            }]
+        },
+        options: Object.assign({}, commonOptions, {
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true }
+            }
+        })
+    });
+
+    // Risk Distribution
+    new Chart(document.getElementById('riskChart'), {
+        type: 'pie',
+        data: {
+            labels: [{% for r in risk_distribution %}"Risk Level {{ r.level }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Wildlife Risks',
+                data: [{% for r in risk_distribution %}{{ r.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: PALETTE.slice(0, {% if risk_distribution|length %}{{ risk_distribution|length }}{% else %}1{% endif %})
+            }]
+        },
+        options: Object.assign({}, commonOptions, {
+            plugins: { legend: { position: 'right' } }  
+        })
+    });
+
+    // Achievements per User
+    new Chart(document.getElementById('achievementsChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for a in achievement_top_users %}"{{ a.user__username|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Achievements',
+                data: [{% for a in achievement_top_users %}{{ a.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(34,197,94,0.9)',
+                borderRadius: 6
+            }]
+        },
+        options: Object.assign({}, commonOptions, {
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true }
+            }
+        })
+    });
+
+    // Review Ratings
+    new Chart(document.getElementById('reviewChart'), {
+        type: 'doughnut',
+        data: {
+            labels: [{% for r in review_distribution %}"Rating {{ r.rating }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for r in review_distribution %}{{ r.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: PALETTE.slice(0, {% if review_distribution|length %}{{ review_distribution|length }}{% else %}1{% endif %})
+            }]
+        },
+        options: Object.assign({}, commonOptions, {
+            cutout: '60%'
+        })
+    });
+</script>
+
+{% endblock %}

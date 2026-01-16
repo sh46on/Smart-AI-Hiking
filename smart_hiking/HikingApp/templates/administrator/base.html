@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Homepage</title>
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="{%  static 'css/bootstrap.min.css' %}">
+    <!-- Custom styles for this template -->
+    <link href="{%  static 'css/style1.css' %}" rel="stylesheet">
+    <!-- For Font style -->
+    <link rel="stylesheet" href="{%  static 'css/font-awesome.min.css' %}">
+    <link href="https://fonts.googleapis.com/css?family=Dosis:300,400,500,600,700,800" rel="stylesheet">
+    <!-- Owl Stylesheets -->
+    <link rel="stylesheet" href="{%  static 'css/owl-carousel/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{%  static 'css/owl-carousel/owl.theme.default.min.css' %}">
+    <link rel="stylesheet" href="{%  static 'css/jquery.fancybox.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{%  static 'css/YouTubePopUp.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .bell-shake {
+            animation: shake 0.6s infinite;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            20% {
+                transform: rotate(-15deg);
+            }
+
+            40% {
+                transform: rotate(15deg);
+            }
+
+            60% {
+                transform: rotate(-10deg);
+            }
+
+            80% {
+                transform: rotate(10deg);
+            }
+
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="header">
+        <div class="navbar-option">
+            <div class="container">
+                <nav class="navbar navbar-default">
+                    <div class="navbar-header">
+                        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </button>
+                        <a class="navbar-brand" href="{% url 'admin_home' %}"><img src="{%  static 'images/logo.png' %}"
+                                alt="" /></a>
+                    </div>
+                    <div class="collapse navbar-collapse" id="myNavbar">
+                        <ul class="nav navbar-nav navbar-left">
+                            <li class="{% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">
+                                <a href="{% url 'admin_home' %}">Home</a>
+                            </li>
+
+                            <li class="{% if request.resolver_match.url_name == 'user_management' %}active{% endif %}">
+                                <a href="{% url 'user_management' %}">Users</a>
+                            </li>
+
+                            <li
+                                class="{% if request.resolver_match.url_name == 'reviews_hazardreports' %}active{% endif %}">
+                                <a href="{% url 'reviews_hazardreports' %}">Reviews & Reports</a>
+                            </li>
+
+                            <li
+                                class="{% if request.resolver_match.url_name == 'wildlife_risk_dashboard' %}active{% endif %}">
+                                <a href="{% url 'wildlife_risk_dashboard' %}">Wildlife details</a>
+                            </li>
+
+                            <li class="{% if request.resolver_match.url_name == 'trails' %}active{% endif %}">
+                                <a href="{% url 'trails' %}">Trails</a>
+                            </li>
+
+                            <li
+                                class="{% if request.resolver_match.url_name == 'manage_achievements' %}active{% endif %}">
+                                <a href="{% url 'manage_achievements' %}">Achievements</a>
+                            </li>
+                            <li
+                                class="{% if request.resolver_match.url_name == 'manage_gallery' %}active{% endif %}">
+                                <a href="{% url 'manage_gallery' %}">Gallery</a>
+                            </li>
+
+                            <!-- <li><a href="" style="background-color: rgb(255, 43, 43); color: white; border-radius: 5px;" >Message</a></li> -->
+                            <li style="position: relative;">
+                                <a href="{% url 'admin_sos_list' %}" style="display:inline-flex;align-items:center;justify-content:center;
+                                    width:40px;height:40px;margin-top:8px;padding:0;border-radius:50%;
+                                    background:transparent;color:rgb(255,43,43);text-decoration:none;">
+
+                                    <span class="sr-only">SOS</span>
+
+                                    <i class="fa-solid fa-bell 
+                                    {% if unread_sos_count > 0 %}bell-shake{% endif %}" aria-hidden="true"
+                                        style="font-size:18px;"></i>
+
+                                    {% if unread_sos_count > 0 %}
+                                    <span style="
+                                        position: absolute;
+                                        top: -4px;
+                                        right: -4px;
+                                        background: #ff2b2b;
+                                        color: #fff;
+                                        border-radius: 50%;
+                                        padding: 3px 6px;
+                                        font-size: 11px;
+                                        line-height: 1;
+                                        font-weight: 700;">
+                                        {{ unread_sos_count }}
+                                    </span>
+                                    {% endif %}
+                                </a>
+                            </li>
+
+                        </ul>
+
+                        <ul class="nav navbar-nav navbar-right">
+                            {% if request.path != '/register/' %}
+                            <li>
+                                <a href="{% url 'logouts' %}" style="background-color: rgb(255, 43, 43); 
+                                    color: white; 
+                                    border-radius: 5px; 
+                                    padding: 10px 18px; 
+                                    margin-top: 8px; ">
+                                    Logout
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+
+        {% block content %}
+
+        {% endblock %}
+
+
+        <!--SECTION PARTNER ENDS-->
+
+</body>
+
+</html>

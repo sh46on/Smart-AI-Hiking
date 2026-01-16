@@ -1,0 +1,219 @@
+{% extends 'user/base.html' %}
+{% block content %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+body {
+    background: #f7f9fb;
+}
+
+.trail-wrapper {
+    max-width: 1100px;
+    margin: 30px auto 40px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    padding: 30px;
+}
+
+/* HERO */
+.trail-hero {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.trail-hero img {
+    height: 420px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.trail-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.1));
+}
+
+.trail-hero-content {
+    position: absolute;
+    bottom: 32px;
+    left: 32px;
+    color: #fff;
+}
+
+.trail-title {
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.trail-desc {
+    max-width: 600px;
+    font-size: 15px;
+}
+
+.badge-difficulty {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #0d6efd, #3b82f6);
+}
+
+/* INFO */
+.section-title {
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.info-card {
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.07);
+    background: #fff;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    color: #6c757d;
+}
+
+/* MAP */
+#map {
+    height: 340px;
+    border-radius: 18px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 991px) {
+    .trail-wrapper {
+        padding: 20px;
+    }
+    .trail-hero img {
+        height: 320px;
+    }
+    #map {
+        height: 300px;
+    }
+}
+
+@media (max-width: 576px) {
+    .trail-wrapper {
+        padding: 16px;
+        border-radius: 18px;
+        margin-bottom: 30px;
+    }
+    .trail-hero img {
+        height: 240px;
+    }
+    .trail-title {
+        font-size: 24px;
+    }
+    .trail-desc {
+        font-size: 14px;
+    }
+    #map {
+        height: 240px;
+    }
+}
+</style>
+
+<div class="container trail-wrapper">
+
+    <!-- HERO -->
+    <div class="trail-hero mb-4">
+        {% if trail.image %}
+        <img src="{{ trail.image.url }}" alt="{{ trail.name }}">
+        {% endif %}
+        <div class="trail-overlay"></div>
+
+        <div class="trail-hero-content">
+            <span class="badge-difficulty">{{ trail.difficulty|title }}</span>
+            <h1 class="trail-title mt-2">{{ trail.name }}</h1>
+            <p class="trail-desc">{{ trail.description }}</p>
+        </div>
+    </div>
+
+    <!-- INFO + MAP -->
+    <div class="row g-4">
+
+        <!-- DETAILS -->
+        <div class="col-lg-4">
+            <div class="card info-card border-0 h-100">
+                <div class="card-body p-4" style="padding: 10px; margin-top: 50px;" >
+                    <h5 class="section-title">Trail Details</h5>
+
+                    <div class="info-item">
+                        <span class="info-label">Length</span>
+                        <strong>{{ trail.length_km }} km</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Elevation Gain</span>
+                        <strong>{{ trail.elevation_gain_m }} m</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Path Name</span>
+                        <strong>{{ trail.path_name }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Coordinates</span>
+                        <strong>{{ trail.latitude }}, {{ trail.longitude }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAP -->
+        {% if trail.latitude and trail.longitude %}
+        <div class="col-lg-8">
+            <div class="card info-card border-0 h-100">
+                <div class="card-body p-4">
+                    <h5 class="section-title">Trail Location</h5>
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+    {% if trail.is_public %}
+    <a href="{% url 'create_plan' trail.id %}" class="btn btn-success" style="width: 320px;" >Book Trail</a>
+    {% else %}
+    <a href="{% url 'request_privateTrail_access' trail.id %}" class="btn btn-warning" style="width: 320px;" >Request Access</a>
+    {% endif %}
+</div>
+
+<br><br>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+{% if trail.latitude and trail.longitude %}
+<script>
+const lat = {{ trail.latitude }};
+const lng = {{ trail.longitude }};
+
+const map = L.map('map').setView([lat, lng], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+L.marker([lat, lng]).addTo(map)
+    .bindPopup("<b>{{ trail.name }}</b><br>{{ trail.path_name }}")
+    .openPopup();
+</script>
+{% endif %}
+
+{% endblock %}

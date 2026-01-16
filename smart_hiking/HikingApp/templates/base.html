@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Homepage</title>
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="{%  static 'css/bootstrap.min.css' %}">
+    <!-- Custom styles for this template -->
+    <link href="{%  static 'css/style.css' %}" rel="stylesheet">
+    <!-- For Font style -->
+    <link rel="stylesheet" href="{%  static 'css/font-awesome.min.css' %}">
+    <link href="https://fonts.googleapis.com/css?family=Dosis:300,400,500,600,700,800" rel="stylesheet">
+    <!-- Owl Stylesheets -->
+    <link rel="stylesheet" href="{%  static 'css/owl-carousel/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{%  static 'css/owl-carousel/owl.theme.default.min.css' %}">
+    <link rel="stylesheet" href="{%  static 'css/jquery.fancybox.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{%  static 'css/YouTubePopUp.css' %}">
+</head>
+
+<body>
+    <section class="header">
+        <div class="navbar-option">
+            <div class="container">
+                <nav class="navbar navbar-default" style="margin-left: 150px;" >
+                    <div class="navbar-header">
+                        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>                        
+                        </button>
+                        <a class="navbar-brand" href="{% url 'home' %}"><img src="{%  static 'images/logo.png' %}" alt="" /></a>
+                    </div>
+                    <div class="collapse navbar-collapse" id="myNavbar">
+                        <ul class="nav navbar-nav navbar-left">
+                            <li><a href="{% url 'home' %}">Home</a></li>
+                            <li><a href="{% url 'about' %}">About</a></li>
+                            <li><a href="{% url 'blog' %}">Blog</a></li>
+                            <li><a href="{% url 'gallery' %}">Gallery</a></li>
+                            <li><a href="{% url 'contact' %}">Contact</a></li>
+                            <!-- <li><a href="" style="background-color: rgb(255, 43, 43); color: white; border-radius: 5px;" >Login</a></li> -->
+                        </ul>
+                         <ul class="nav navbar-nav navbar-right">
+                             {% if request.path != '/register/' %}
+                        <li>
+                            <a href="{% url 'registration' %}" 
+                            style="background-color: rgb(255, 43, 43); 
+                                    color: white; 
+                                    border-radius: 5px; 
+                                    padding: 10px 18px; 
+                                    margin-top: 8px; ">
+                                Login
+                            </a>
+                        </li>
+                          {% endif %}
+                    </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+
+        {% block content %}
+
+        {% endblock %}
+
+
+        <!--SECTION PARTNER ENDS-->
+    <section class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-6">
+                        <div class="footer-content">
+                            <div class="footer-logo">
+                                <img src="{%  static 'images/footer-logo.png' %}" alt="" />
+                            </div>
+                            <div class="footer-text">
+                                <p>
+"We began at the trailhead with curiosity and anticipation. Now, as we complete this section of our journey together, we realize the trail doesn't actually end—it simply transforms. It becomes the stories we share, the skills we've gained, and the quiet certainty that nature's paths will always be there, waiting to welcome us back. Until our boots meet the earth again, carry the trail in your heart, and remember: the next adventure is always just around the bend."                            </div>
+                            <div class="footer-address">
+                                <ul>
+                                    <li><i class="fa fa-map-marker" aria-hidden="true"></i> king Street, Huntavilla, Ontario Canada
+                                    </li>
+
+                                    <li>
+                                        <i class="fa fa-phone" aria-hidden="true"></i> +(000)-865-5842
+
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-envelope" aria-hidden="true"></i> demo@gmail.com
+
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="footer-content">
+                            <div class="news">
+                                <p>
+                                    Newsletter Subscribe
+                                </p>
+                            </div>
+                            <div class="subscribe">
+                                <form>
+                                    <div class="input-group">
+                                        <input type="email" class="form-control" size="50" placeholder="Enter E-mail" required>
+                                        <div class="input-group-btn">
+                                            <button type="button" class="btn btn-danger" onclick="alert('Thank you for subscribing!')">Subscribe</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="social-icons">
+                                <ul>
+                                    <li><a href="#"><i class="fa fa-facebook" aria-hidden="true"></i>
+
+                                       FACEBOOK</a></li>
+                                    <li><a href="#"><i class="fa fa-twitter" aria-hidden="true"></i>
+
+                                       TWITTER</a></li>
+                                    <li><a href="#"><i class="fa fa-linkedin" aria-hidden="true"></i>
+
+                                   LINKEDIN</a></li>
+                                </ul>
+                            </div>
+                            <p class="copyright">
+                                Copyright 2018. Designed by NavThemes | Distributed by <a href="https://themewagon.com/">ThemeWagon</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

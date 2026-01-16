@@ -1,0 +1,433 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="banner">
+    <div class="container">
+        <div class="banner-content">
+            <div class="owl-carousel owl-theme">
+                <div class="item">
+                    <h1>Explore <span>Nature</span></h1>
+                    <p>Discover breathtaking hiking trails</p>
+                </div>
+                <div class="item">
+                    <h1>Adventure <span>Awaits</span></h1>
+                    <p>Experience the thrill of the great outdoors</p>
+                </div>
+                <div class="item">
+                    <h1>Hike <span>Together</span></h1>
+                    <p>Join our community of passionate hikers</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+<section class="about">
+    <div class="container">
+        <div class="banner-heading">
+            <h2>About us</h2>
+            <p class="font-16">
+                "Our trails are not just paths through the wilderness—they are invitations to rediscover the rhythms of
+                the earth, to reconnect with your inner explorer, and to walk toward wellness with every step you take."
+            </p>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="about-image">
+                    <img src="{%  static 'images/about-1.jpg' %}" alt="" />
+                </div>
+                <div class="about-inner-content">
+                    <img src="" alt="" />
+                    <p>
+                        Day Hiking
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-image">
+                    <img src="{%  static 'images/about-2.jpg' %}" alt="" />
+                </div>
+                <div class="about-inner-content">
+                    <img src="" alt="" />
+                    <p>
+                        Backpacking
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-image">
+                    <img src="{%  static 'images/about-3.jpg' %}" alt="" />
+                </div>
+                <div class="about-inner-content">
+                    <img src="" alt="" />
+                    <p>
+                        Thru-Hiking
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="video">
+    <div class="container">
+        <div class="play-video">
+            <a id="video" href="https://www.pexels.com/video/a-man-with-a-backpack-hiking-a-forest-3161289/"><img
+                    src="{%  static 'images/play.png' %}" alt="" /></a>
+            <p>
+                Watch the Trail Video
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="trails">
+    <div class="container-fluid">
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <div class="accordion1">
+                    <div class="banner-heading">
+                        <h2>Trails</h2>
+                    </div>
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingOne">
+                                <h4 class="panel-title">
+                                    <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne"
+                                        aria-expanded="true" aria-controls="collapseOne">
+                                        Section 1
+                                    </a>
+                                </h4>
+                            </div>
+                            <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel"
+                                aria-labelledby="headingOne">
+                                <div class="panel-body">
+                                    <div class='panel-pic'>
+                                        <p>
+                                            Hiking trails serve as carefully crafted portals that guide us from the
+                                            concrete confines of civilization into nature's untouched sanctuaries. These
+                                            winding paths are more than mere routes—they represent intentional
+                                            invitations to slow down, breathe deeply, and reconnect with the earth's
+                                            natural rhythms. As we step onto a trail, we leave behind the digital noise
+                                            and artificial lighting, entering spaces where trees whisper ancient secrets
+                                            and streams compose liquid melodies. Each trail offers a unique dialogue
+                                            between landscape and wanderer, transforming what might appear as random
+                                            wilderness into a navigable journey where every turn reveals new
+                                            perspectives and hidden wonders.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="headingTwo">
+                                    <h4 class="panel-title">
+                                        <a class="collapsed" role="button" data-toggle="collapse"
+                                            data-parent="#accordion" href="#collapseTwo" aria-expanded="false"
+                                            aria-controls="collapseTwo">
+                                            Section 2
+                                        </a>
+                                    </h4>
+                                </div>
+                                <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel"
+                                    aria-labelledby="headingThree">
+                                    <div class="panel-body">
+                                        <div class='panel-pic'>
+                                            <p>
+                                                Beneath their seemingly simple surfaces, trails represent sophisticated
+                                                achievements in landscape architecture and environmental psychology.
+                                                Thoughtfully designed trails employ gentle switchbacks to make steep
+                                                climbs manageable, strategically placed rest areas that frame
+                                                breathtaking vistas, and subtle grading that protects both hikers and
+                                                delicate ecosystems. These pathways become outdoor classrooms where
+                                                blazes on trees teach navigation, elevation markers explain geology, and
+                                                interpretive signs unfold local ecology. A well-crafted trail doesn't
+                                                just lead us through nature—it teaches us how to read the landscape,
+                                                understand seasonal changes, and recognize the interconnectedness of
+                                                flora, fauna, and geology that creates these living ecosystems. </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingThree">
+                                        <h4 class="panel-title">
+                                            <a class="collapsed" role="button" data-toggle="collapse"
+                                                data-parent="#accordion" href="#collapseThree" aria-expanded="false"
+                                                aria-controls="collapseThree">
+                                                Section 3
+                                            </a>
+                                        </h4>
+                                    </div>
+                                    <div id="collapseThree" class="panel-collapse collapse" role="tabpanel"
+                                        aria-labelledby="headingThree">
+                                        <div class="panel-body">
+                                            <div class='panel-pic'>
+                                                <p>
+                                                    The act of hiking transforms trails into catalysts for personal
+                                                    growth and mental restoration. With each rhythmic step, our minds
+                                                    begin to shed accumulated stress, our breathing synchronizes with
+                                                    our pace, and our focus narrows to the immediate present—the crunch
+                                                    of gravel underfoot, the scent of damp earth after rain, the dappled
+                                                    sunlight filtering through canopy leaves. This mindful movement
+                                                    creates space for introspection and creativity, often solving
+                                                    problems that seemed insurmountable in office settings. Trails
+                                                    become metaphorical journeys where physical challenges mirror life's
+                                                    obstacles, teaching resilience as we navigate difficult sections and
+                                                    rewarding perseverance with panoramic views that make every uphill
+                                                    struggle worthwhile. </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingFour">
+                                            <h4 class="panel-title">
+                                                <a class="collapsed" role="button" data-toggle="collapse"
+                                                    data-parent="#accordion" href="#collapseFour" aria-expanded="false"
+                                                    aria-controls="collapseTwo">
+                                                    Section 4
+                                                </a>
+                                            </h4>
+                                        </div>
+                                    </div>
+                                    <div id="collapseFour" class="panel-collapse collapse" role="tabpanel"
+                                        aria-labelledby="headingThree">
+                                        <div class="panel-body">
+                                            <div class='panel-pic'>
+                                                <p>
+                                                    Trails represent a sustainable balance between human recreation and
+                                                    environmental preservation. By channeling foot traffic along
+                                                    designated routes, these pathways protect fragile ecosystems from
+                                                    widespread damage while allowing people to experience natural
+                                                    wonders. This careful stewardship creates green corridors that
+                                                    support biodiversity, connect wildlife habitats, and preserve
+                                                    natural water filtration systems. Simultaneously, trails foster
+                                                    human health by providing accessible spaces for cardiovascular
+                                                    exercise, strength building, and vitamin D absorption. This
+                                                    reciprocal relationship—where responsible human use funds
+                                                    conservation efforts that maintain natural spaces—creates a virtuous
+                                                    cycle that sustains both ecological integrity and community
+                                                    wellbeing for generations. </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="trail-img">
+                    <img src="{%  static 'images/trail.jpg' %}" alt="" />
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+
+
+
+
+</section>
+
+<section class="gallery">
+    <div class="container">
+        <div class="banner-heading">
+            <h2>
+                Gallery
+            </h2>
+        </div>
+
+
+
+        <div class="row">
+            <div class="col-md-12">
+
+                {% if gallery1 %}
+                {% for image in gallery1 %}
+                <div class="col-md-3 col-xs-6">
+                    <div class="content-div text-center">
+                        <div class="gallery-image">
+                            <div class="gallery-overlay">
+                                <a href="{{ image.image.url }}"> <i class="fa fa-link" aria-hidden="true"></i></a>
+                            </div>
+                            <img class="img-responsive" src="{{ image.image.url }}" alt="" />
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% else %}
+                <div class="col-md-3 col-xs-6">
+                    <div class="content-div text-center">
+                        <div class="gallery-image">
+                            <div class="gallery-overlay">
+                                <a href="#"> <i class="fa fa-link" aria-hidden="true"></i></a>
+                            </div>
+                            <img class="img-responsive" src="{%  static 'images/gallery1.jpg' %}" alt="" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-xs-6">
+                    <div class="content-div text-center">
+                        <div class="gallery-image">
+                            <div class="gallery-overlay">
+                                <a href="#"> <i class="fa fa-link" aria-hidden="true"></i></a>
+                            </div>
+                            <img class="img-responsive" src="{%  static 'images/gallery2.jpg' %}" alt="" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-xs-6">
+                    <div class="content-div text-center">
+                        <div class="gallery-image">
+                            <div class="gallery-overlay">
+                                <a href="#"> <i class="fa fa-link" aria-hidden="true"></i></a>
+                            </div>
+                            <img class="img-responsive" src="{%  static 'images/gallery3.jpg' %}" alt="" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-xs-6">
+                    <div class="content-div text-center">
+                        <div class="gallery-image">
+                            <div class="gallery-overlay">
+                                <a href="#"> <i class="fa fa-link" aria-hidden="true"></i></a>
+                            </div>
+                            <img class="img-responsive" src="{%  static 'images/gallery4.jpg' %}" alt="" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+
+</section>
+<section class="blog">
+    <div class="container">
+        <div class="banner-heading">
+            <h2>
+                Our Blog
+            </h2>
+            <div class="col-md-12">
+                <div class="col-md-4">
+                    <div class="content-div text-center">
+                        <div class="blog-inner">
+                            <div class="blog-img">
+                                <img class="img-responsive" src="{%  static 'images/blog1.jpg' %}" alt="" />
+                                <div class="img-border"></div>
+                            </div>
+                            <div class="blog-text">
+                                <p class="blog-heading">
+                                    The Hiker's Journal
+                                </p>
+                                <p class="blog-textual-cont">
+                                    Your guide to better adventures, from preparation to reflection </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="content-div text-center">
+                        <div class="blog-inner">
+                            <div class="blog-img">
+                                <img class="img-responsive" src="{%  static 'images/blog2.jpg' %}" alt="" />
+                                <div class="img-border"></div>
+                            </div>
+                            <div class="blog-text">
+                                <p class="blog-heading">
+                                    Pathfinder's Blog </p>
+                                <p class="blog-textual-cont">
+                                    Navigating nature, gear, and the hiking lifestyle </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="content-div text-center">
+                        <div class="blog-inner">
+                            <div class="blog-img">
+                                <img class="img-responsive" src="{%  static 'images/blog3.jpg' %}" alt="" />
+                                <div class="img-border"></div>
+                            </div>
+                            <div class="blog-text">
+                                <p class="blog-heading">
+                                    Step by Step: The Trail Blog </p>
+                                <p class="blog-textual-cont">
+                                    Celebrating the journey, not just the destination </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="challenge">
+    <div class="container">
+        <div class="heading">
+            <h2>
+                If its doesn' t <span>Challange</span> you It Doesn't <span>Change</span> you
+            </h2>
+        </div>
+        <div class="challenge-text">
+            <p class="font-16">
+               Addressing concerns about wildlife, getting lost, physical ability <br>
+               Gear, layering, safety considerations for cold-weather hikes
+            </p>
+        </div>
+
+    </div>
+</section>
+
+
+<script src="{%  static 'js/jquery.min.js' %}"></script>
+<script src="{%  static 'js/bootstrap.min.js' %}"></script>
+<script src="{%  static 'js/owl-carousel/owl.carousel.min.js' %}"></script>
+<script src="{%  static 'js/owl-carousel/highlight.js' %}"></script>
+<script src="{%  static 'js/owl-carousel/app.js' %}"></script>
+<script src="{%  static 'js/jquery.fancybox.min.js' %}"></script>
+<script type="text/javascript" src="{%  static 'js/YouTubePopUp.jquery.js' %}"></script>
+<script>
+    $(document).ready(function () {
+        var owl = $('.owl-carousel');
+        owl.owlCarousel({
+            margin: 10,
+            nav: true,
+            loop: true,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                600: {
+                    items: 1
+                },
+                1000: {
+                    items: 1
+                }
+            }
+        })
+    })
+</script>
+<script type="text/javascript">
+    $("[data-fancybox]").fancybox({
+        // Options will go here
+    });
+</script>
+<script>
+    jQuery(function () {
+        jQuery("a#video").YouTubePopUp();
+    })
+
+</script>
+
+
+{% endblock %}

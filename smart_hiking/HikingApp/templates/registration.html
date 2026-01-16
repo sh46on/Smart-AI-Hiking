@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        min-height: 100vh;
+    }
+
+    .auth-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px 0;
+    }
+
+    .auth-card {
+        width: 650px;   /* ⬅ Increased Width */
+        background: #fff;
+        border-radius: 15px;
+        padding: 25px 35px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .login-card {
+        width: 380px;
+        /* background: #fff; */
+        border-radius: 15px;
+        padding: 25px 35px;
+        /* box-shadow: 0 8px 20px rgba(0,0,0,0.1); */
+        animation: fadeIn 0.4s ease-in-out;
+        margin: auto;
+    }
+
+    .toggle-btns button {
+        width: 49%;
+        padding: 10px;
+        font-weight: 600;
+    }
+
+    .active-btn {
+        background-color: #0d6efd !important;
+        color: white !important;
+    }
+
+    label {
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    input {
+        height: 38px !important;
+        border-radius: 6px !important;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+    }
+
+    .form-row .col {
+        flex: 1;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+
+<div class="container auth-wrapper">
+
+    <div class="auth-card">
+
+        <!-- Toggle Buttons -->
+        <div class="toggle-btns d-flex mb-4">
+            <button id="regBtn" class="btn btn-outline-primary ">Register</button>
+            <button id="loginBtn" class="btn btn-outline-primary active-btn">Login</button>
+        </div>
+
+        <!-- ========================= -->
+        <!--          REGISTER FORM    -->
+        <!-- ========================= -->
+        <div id="registerForm" class="hidden">
+
+            <h3 class="text-center mb-3">Create Account</h3>
+
+            <form method="post" action="/register/">
+                {% csrf_token %}
+
+                <div class="form-row mb-2">
+                    <div class="col">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-row mb-2">
+                    <div class="col">
+                        <label>First Name</label>
+                        <input type="text" name="fname" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label>Last Name</label>
+                        <input type="text" name="lname" class="form-control" required>
+                    </div>
+                </div>
+
+
+
+                <div class="form-row mb-2">
+                    <div class="col">
+                        <label>Place</label>
+                        <input type="text" name="place" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control" required>
+                    </div>
+                </div>
+
+                                <div class="form-row mb-2">
+                    <div class="col">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label>Confirm Password</label>
+                        <input type="password" name="password2" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label>Date of Birth</label>
+                    <input type="date" name="dob" class="form-control">
+                </div>
+                <input type="hidden" name="register" value="1">
+
+
+                <button type="submit" class="btn btn-primary w-100 py-2 mt-2" style="border-radius: 8px;margin-top: 20px; width: 60%; margin-left: 100px; ">
+                    Create Account
+                </button>
+            </form>
+        </div>
+
+
+        <!-- ========================= -->
+        <!--          LOGIN FORM       -->
+        <!-- ========================= -->
+        <div id="loginForm" class="login-card">
+
+            <h3 class="text-center mb-3">Login</h3>
+
+            <form method="post" action="/register/">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label>Username</label>
+                    <input type="text" name="username" class="form-control" required>
+                </div>
+
+                <div class="mb-2">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <input type="hidden" name="login_btn" value="1">
+
+                <button type="submit" class="btn btn-success w-100 py-2 mt-2" style="border-radius: 8px;margin-top: 20px; width: 40%; margin-left: 100px; ">
+                    Login
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const regBtn = document.getElementById("regBtn");
+    const loginBtn = document.getElementById("loginBtn");
+    const regForm = document.getElementById("registerForm");
+    const loginForm = document.getElementById("loginForm");
+
+    loginBtn.onclick = () => {
+        regForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        loginBtn.classList.add("active-btn");
+        regBtn.classList.remove("active-btn");
+    };
+
+    regBtn.onclick = () => {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        regBtn.classList.add("active-btn");
+        loginBtn.classList.remove("active-btn");
+    };
+</script>
+
+{% endblock %}

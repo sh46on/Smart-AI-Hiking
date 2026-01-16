@@ -1,0 +1,929 @@
+{% extends 'user/base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Bootstrap Icons & Font Awesome -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+if (!window.location.search.includes("lat")) {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const currentUrl = window.location.pathname;
+        window.location.href = `${currentUrl}?lat=${lat}&lon=${lon}`;
+    });
+}
+</script>
+
+<style>
+/* ======== GLOBAL STYLES ======== */
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #0ba360 0%, #3cba92 100%);
+    --info-gradient: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+    --warning-gradient: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --card-shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.12);
+}
+
+.dashboard-wrapper {
+    padding: 25px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ======== GREETING HEADER ======== */
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border-radius: 18px;
+    padding: 25px 30px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 30px;
+    border-left: 6px solid #4a6bff;
+}
+
+.greeting-content {
+    flex: 1;
+}
+
+.greeting-content h1 {
+    font-weight: 800;
+    font-size: 2.2rem;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+
+.greeting-content p {
+    color: #666;
+    font-size: 1.05rem;
+    margin-bottom: 15px;
+}
+
+.battery-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(74, 107, 255, 0.08);
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(74, 107, 255, 0.2);
+}
+
+.battery-status i {
+    font-size: 24px;
+}
+
+.battery-text {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Weather Widget */
+.weather-widget {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 20px;
+    border-radius: 16px;
+    min-width: 220px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.weather-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.weather-header img {
+    width: 60px;
+    height: 60px;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
+}
+
+.weather-header h4 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.weather-details {
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+.weather-details p {
+    margin: 5px 0;
+}
+
+/* ======== GRID LAYOUT ======== */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ======== CARDS ======== */
+.dashboard-card {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: auto;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.card-header {
+    padding: 20px 25px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.card-header-gradient {
+    background: var(--primary-gradient);
+}
+
+.card-header-success {
+    background: var(--success-gradient);
+}
+
+.card-header-info {
+    background: var(--info-gradient);
+}
+
+.card-header-warning {
+    background: var(--warning-gradient);
+}
+
+.card-header-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header-content h5 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header-content .btn {
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.card-header-content .btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: scale(1.05);
+}
+
+/* Card Body */
+.card-body {
+    padding: 25px;
+}
+
+/* ======== PROFILE SECTION ======== */
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.profile-field {
+    margin-bottom: 18px;
+}
+
+.profile-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+}
+
+.profile-value {
+    font-size: 1.1rem;
+    color: #333;
+    font-weight: 500;
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border-left: 4px solid #4a6bff;
+}
+
+.bio-section {
+    grid-column: span 2;
+}
+
+.bio-value {
+    background: #f8f9fa;
+    padding: 18px;
+    border-radius: 12px;
+    line-height: 1.6;
+    color: #444;
+    border-left: 4px solid #0ba360;
+}
+
+/* ======== UPCOMING HIKES ======== */
+.hike-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.hike-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.hike-card:hover {
+    border-color: #0ba360;
+    transform: translateX(5px);
+}
+
+.hike-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--success-gradient);
+}
+
+.hike-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.hike-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hike-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.hike-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+.hike-detail-item i {
+    color: #0ba360;
+    width: 20px;
+}
+
+.hike-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btn-details {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-details:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(74, 107, 255, 0.3);
+    color: white;
+}
+
+.btn-map {
+    background: transparent;
+    border: 2px solid #4a6bff;
+    color: #4a6bff;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-map:hover {
+    background: #4a6bff;
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: #dee2e6;
+}
+
+.empty-state h5 {
+    margin-bottom: 10px;
+    color: #adb5bd;
+}
+
+/* ======== CHART SECTION ======== */
+.chart-container {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+/* ======== SOS REPORTS ======== */
+.sos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.sos-card {
+    background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(255, 65, 108, 0.3);
+}
+
+.sos-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.sos-status {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+/* ======== RESPONSIVE DESIGN ======== */
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        gap: 25px;
+        text-align: center;
+    }
+    
+    .greeting-content h1 {
+        font-size: 1.8rem;
+    }
+    
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .bio-section {
+        grid-column: span 1;
+    }
+    
+    .hike-details {
+        grid-template-columns: 1fr;
+    }
+    
+    .hike-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-wrapper {
+        padding: 15px;
+    }
+    
+    .card-body {
+        padding: 20px 15px;
+    }
+}
+
+
+.details-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s linear;
+    z-index: 9999;
+}
+
+.details-modal.show-modal {
+    opacity: 1;
+    visibility: visible;
+}
+
+.details-modal .modal-content {
+    background: #fff;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    transform: translateY(-20px);
+    transition: transform 0.25s ease;
+}
+
+.details-modal.show-modal .modal-content {
+    transform: translateY(0);
+}
+
+.details-modal .close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+</style>
+
+<div class="dashboard-wrapper">
+
+    <!-- HEADER WITH GREETING AND WEATHER -->
+    <div class="header-container">
+        <div class="greeting-content">
+            <h1>{{ greeting }}, {{ request.user.first_name|default:request.user.username }}! </h1>
+            <p>Welcome to your personalized hiking dashboard. Stay safe and enjoy the treks!</p>
+            <div class="battery-status">
+                <i id="battery-icon" class="fas fa-battery-half"></i>
+                <span class="battery-text" id="battery-level">Loading battery...</span>
+            </div>
+        </div>
+        
+        {% if weather %}
+        <div class="weather-widget">
+            <div class="weather-header">
+                <img src="{{ weather.icon }}" alt="{{ weather.description }}">
+                <h4>{{ weather.temp }}°C</h4>
+            </div>
+            <div class="weather-details">
+                <p><strong>{{ weather.city }}</strong></p>
+                <p>{{ weather.description|title }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- MAIN DASHBOARD GRID -->
+    <div class="dashboard-grid">
+        
+        <!-- LEFT COLUMN -->
+        <div class="left-column">
+            
+            <!-- PROFILE CARD -->
+            <div class="dashboard-card">
+                <div class="card-header card-header-gradient">
+                    <div class="card-header-content">
+                        <h5>
+                            <!-- <i class="fas fa-user-circle"></i>  -->
+                             {% if user_profile.profile_photo %}
+                            <img src="{{ user_profile.profile_photo.url }}" style="height: 45px;width: 45px; border-radius: 50px;"  class="profile-photo" id="profilePreview">
+                           {% else %}
+                           <img src="{% static 'images/dummy_profile.jpg' %}" style="height: 45px;width: 45px; border-radius: 50px;"  class="profile-photo" id="profilePreview" >
+                           {% endif %}
+                           Profile Overview</h5>
+                        <a href="{% url 'edit_profile' %}" class="btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-grid">
+                        <div class="profile-field">
+                            <span class="profile-label">Full Name</span>
+                            <div class="profile-value">{{ user_profile.display_name }}</div>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-label">Username</span>
+                            <div class="profile-value">@{{ request.user.username }}</div>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-label">Date of Birth</span>
+                            <div class="profile-value">{{ user_profile.dob|default:"Not provided" }}</div>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-label">Emergency Contact</span>
+                            <div class="profile-value">{{ user_profile.emergency_contact|default:"Not set" }}</div>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-label">Location</span>
+                            <div class="profile-value">{{ user_profile.place|default:"Not set" }}</div>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-label">Preferred Unit</span>
+                            <div class="profile-value">{{ user_profile.preferred_distance_unit }}</div>
+                        </div>
+                        <div class="profile-field bio-section">
+                            <span class="profile-label">Bio</span>
+                            <div class="bio-value">
+                                {{ user_profile.bio|default:"No bio added yet. Share something about yourself!" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPCOMING HIKES CARD -->
+            <div class="dashboard-card" style="margin-top: 30px;">
+                <div class="card-header card-header-success">
+                    <div class="card-header-content">
+                        <h5><i class="fas fa-mountain"></i> Upcoming Hikes</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_plans %}
+                        <div class="hike-list">
+                            {% for plan in upcoming_plans %}
+<div class="hike-card">
+
+    <div class="hike-header">
+        <div class="hike-title">
+            <i class="fas fa-route"></i>
+            {{ plan.trail.name }}
+        </div>
+        <span class="badge bg-success">Planned</span>
+    </div>
+
+    <div class="hike-details">
+        <div class="hike-detail-item">
+            <i class="far fa-calendar-alt"></i>
+            <span>Date: {{ plan.planned_start|date:"M d, Y" }}</span>
+        </div>
+        <div class="hike-detail-item">
+            <i class="far fa-clock"></i>
+            <span>Time: {{ plan.planned_start|time:"H:i" }}</span>
+        </div>
+        <div class="hike-detail-item">
+            <i class="fas fa-flag-checkered"></i>
+            <span>End: {{ plan.planned_end|default:"Not specified" }}</span>
+        </div>
+    </div>
+
+    <div class="hike-actions">
+        <a href="#" 
+   class="btn-details"
+   data-id="{{ plan.id }}"
+   data-title="{{ plan.trail.name }}"
+   data-date="{{ plan.planned_start|date:'M d, Y' }}"
+   data-start="{{ plan.planned_start|time:'H:i' }}"
+   data-end="{{ plan.planned_end|default:'Not specified' }}"
+   data-description="{{ plan.trail.description }}"
+   data-difficulty="{{  plan.trail.difficulty }}"
+   >
+   <i class="fas fa-info-circle"></i> Details
+</a>
+
+        <a href="https://www.google.com/maps?q={{ plan.trail.latitude }},{{ plan.trail.longitude }}"
+           target="_blank" class="btn-map">
+            <i class="fas fa-map-marked-alt"></i> View Map
+        </a>
+    </div>
+
+</div>
+
+{% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-hiking"></i>
+                            <h5>No upcoming hikes</h5>
+                            <p>Plan your next adventure to see it here!</p>
+                            <a href="{% url 'trail_dashboard' %}" class="btn btn-success mt-3">
+                                <i class="fas fa-plus"></i> Plan a Hike
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+            
+            <!-- CHART CARD -->
+            <div class="dashboard-card">
+                <div class="card-header card-header-info">
+                    <div class="card-header-content">
+                        <h5><i class="fas fa-chart-line"></i> Monthly Hiking Trend</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="monthlyHikeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOS REPORTS CARD -->
+            <div class="dashboard-card" style="margin-top: 30px;">
+                <div class="card-header card-header-warning">
+                    <div class="card-header-content">
+                        <h5><i class="fas fa-exclamation-triangle"></i> Recent SOS Reports</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="sos-list">
+
+    {% if soslog %}
+        {% for sos in soslog %}
+            <div class="sos-card">
+                <div class="sos-header">
+                    <strong><i class="fas fa-exclamation-circle"></i> Emergency Alert</strong>
+                    <span class="sos-status">{{ sos.status }}</span>
+                </div>
+                <p>
+                    Trail: {{ sos.location.name }}
+                    <b style="float: right;">{{ sos.message }}</b><br>
+                    Time: {{ sos.sent_at }}
+                </p>
+                <small><i class="fas fa-user"></i> Reported by: {{ sos.user.username }}</small>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-shield-alt"></i>
+            <h5>Safety First</h5>
+            <p>No active emergencies. Stay safe on the trails!</p>
+        </div>
+    {% endif %}
+
+</div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!--  Modal for this specific plan -->
+<div id="globalDetailsModal" class="details-modal">
+    <div class="modal-content"  >
+        <span class="close">&times;</span>
+
+        <h3 id="modalTitle" style="text-align: center;" ></h3>
+        <p><span id="modalDescription"  ></span></p>
+        <p><strong>Difficulty :</strong> <span id="modalDifficulty"></span></p>
+        <p><strong>Date:</strong> <span id="modalDate"></span></p>
+        <p><strong>Time:</strong> <span id="modalStart"></span></p>
+        <p><strong>End:</strong> <span id="modalEnd"></span></p>
+    </div>
+</div>
+
+<!-- CHART JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Monthly Hike Chart
+const monthlyLabels = {{ labels|safe }};
+const monthlyCounts = {{ counts|safe }};   
+
+const ctx = document.getElementById('monthlyHikeChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: monthlyLabels,
+        datasets: [{
+            label: 'Hikes Completed',
+            data: monthlyCounts,
+            borderColor: '#4a6bff',
+            backgroundColor: 'rgba(74, 107, 255, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#4a6bff',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                    font: {
+                        size: 13,
+                        family: "'Segoe UI', sans-serif"
+                    },
+                    padding: 20
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                titleFont: { size: 14 },
+                bodyFont: { size: 13 },
+                padding: 12,
+                cornerRadius: 6
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    font: {
+                        size: 12
+                    }
+                }
+            },
+            x: {
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    font: {
+                        size: 12
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Battery Status
+document.addEventListener("DOMContentLoaded", function () {
+    if ("getBattery" in navigator) {
+        navigator.getBattery().then(function (battery) {
+            function updateBattery() {
+                let level = Math.round(battery.level * 100);
+                document.getElementById("battery-level").innerText = `${level}% - ${battery.charging ? 'Charging' : 'Discharged'}`;
+                
+                let icon = document.getElementById("battery-icon");
+                
+                if (battery.charging) {
+                    icon.className = "fas fa-battery-bolt text-success";
+                } else if (level > 80) {
+                    icon.className = "fas fa-battery-full text-success";
+                } else if (level > 60) {
+                    icon.className = "fas fa-battery-three-quarters text-success";
+                } else if (level > 40) {
+                    icon.className = "fas fa-battery-half text-warning";
+                } else if (level > 20) {
+                    icon.className = "fas fa-battery-quarter text-warning";
+                } else {
+                    icon.className = "fas fa-battery-empty text-danger";
+                }
+            }
+
+            updateBattery();
+            battery.addEventListener("levelchange", updateBattery);
+            battery.addEventListener("chargingchange", updateBattery);
+        });
+    } else {
+        document.getElementById("battery-level").innerText = "Battery info not available";
+        document.getElementById("battery-icon").className = "fas fa-battery-slash text-secondary";
+    }
+    
+    // Send location to server
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            fetch("{% url 'save_location_ajax' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                }),
+            });
+        });
+    }
+});
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const modal = document.getElementById("globalDetailsModal");
+    const closeBtn = modal.querySelector(".close");
+
+    const title = document.getElementById("modalTitle");
+    const date = document.getElementById("modalDate");
+    const start = document.getElementById("modalStart");
+    const end = document.getElementById("modalEnd");
+    const description = document.getElementById("modalDescription");
+    const difficulty = document.getElementById("modalDifficulty");
+
+    // OPEN MODAL
+    document.querySelectorAll(".btn-details").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation(); // prevents bubbling
+
+            title.textContent = btn.dataset.title;
+            date.textContent = btn.dataset.date;
+            start.textContent = btn.dataset.start;
+            end.textContent = btn.dataset.end;
+            description.textContent = btn.dataset.description;
+            difficulty.textContent = btn.dataset.difficulty;
+
+            modal.classList.add("show-modal");
+        });
+    });
+
+    // CLOSE X BUTTON
+    closeBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        modal.classList.remove("show-modal");
+    });
+
+    // CLOSE WHEN CLICK OUTSIDE CONTENT
+    modal.addEventListener("pointerdown", (e) => {
+        if (e.target === modal) {
+            modal.classList.remove("show-modal");
+        }
+    });
+
+    // Prevent inside clicks from closing the modal
+    modal.querySelector(".modal-content").addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+    });
+
+});
+
+</script>
+
+{% endblock %}

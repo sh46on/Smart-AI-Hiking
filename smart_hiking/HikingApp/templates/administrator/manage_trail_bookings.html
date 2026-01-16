@@ -1,0 +1,166 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+
+<style>
+.switch-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+    gap: 16px;
+}
+.switch-btn {
+    padding: 8px 22px;
+    border: none;
+    border-radius: 6px;
+    background: #7881ff;
+    color: #ffffff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.switch-btn.active {
+    background: #f16e51;
+    color: #ffffff;
+}
+.user-table-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+.user-table {
+    border-collapse: collapse;
+    width: 95%;
+    max-width: 1100px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.user-table th, .user-table td {
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid #f1f1f1;
+}
+.user-table th {
+    background: #f16e51;
+    color: white;
+    font-weight: 600;
+}
+.user-table tr.user-row:hover {
+    background: #f9f9f9;
+}
+.no-data {
+    text-align: center;
+    color: #888;
+    padding: 32px 0;
+    font-size: 17px;
+}
+.btn {
+    padding: 6px 16px;
+    border-radius: 5px;
+    font-size: 14px;
+    text-decoration: none;
+    margin: 0 2px;
+}
+.btn-success {
+    background: #4caf50;
+    color: #fff;
+    border: none;
+}
+.btn-danger {
+    background: #f44336;
+    color: #fff;
+    border: none;
+}
+.badge.bg-secondary {
+    background: #bdbdbd;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+</style>
+
+<!-- SWITCH -->
+<div class="switch-container">
+    <form method="get">
+        <input type="hidden" name="trail_type" value="public">
+        <button type="submit"
+                class="switch-btn {% if trail_type == 'public' %}active{% endif %}">
+            Public Trails
+        </button>
+    </form>
+
+    <form method="get">
+        <input type="hidden" name="trail_type" value="private">
+        <button type="submit"
+                class="switch-btn {% if trail_type == 'private' %}active{% endif %}">
+            Private Trails
+        </button>
+    </form>
+</div>
+
+<!-- TABLE -->
+<div class="user-table-container">
+<table class="user-table">
+<thead>
+<tr>
+    <th>Name</th>
+    <th>Username</th>
+    <th>Trail</th>
+    <th>Planned Start</th>
+    <th>Planned End</th>
+    <th>Requested On</th>
+
+    {% if trail_type == 'private' %}
+        <th colspan="2" style="text-align:center;">Actions</th>
+    {% else %}
+        <th>Status</th>
+    {% endif %}
+</tr>
+</thead>
+
+<tbody>
+{% for plans in hike_plans %}
+<tr class="user-row">
+    <td>{{ plans.user.first_name }} {{ plans.user.last_name }}</td>
+    <td>{{ plans.user.username }}</td>
+    <td>{{ plans.trail.name }}</td>
+    <td>{{ plans.planned_start|date:"d M Y H:i" }}</td>
+    <td>{{ plans.planned_end|default:"-" }}</td>
+    <td>{{ plans.created_at|date:"d M Y" }}</td>
+
+    {% if trail_type == 'private' %}
+        <td>
+            <a href="{% url 'approve_trail_request' plans.id %}"
+               class="btn btn-success btn-sm">
+                Approve
+            </a>
+        </td>
+        <td>
+            <a href="{% url 'decline_trail_request' plans.id %}"
+               class="btn btn-danger btn-sm"
+               onclick="return confirm('Decline this request?');">
+                Decline
+            </a>
+        </td>
+    {% else %}
+        <td>
+            <span class="badge bg-secondary">Public Trail</span>
+        </td>
+    {% endif %}
+</tr>
+{% empty %}
+<tr>
+    <td colspan="{% if trail_type == 'private' %}8{% else %}7{% endif %}"
+        class="no-data">
+        No records found.
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+{% endblock %}

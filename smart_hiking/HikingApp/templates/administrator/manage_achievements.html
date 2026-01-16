@@ -1,0 +1,166 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+
+<style>
+/* ---------- MAIN CONTAINER ---------- */
+.achievement-management-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* ---------- HEADER ---------- */
+.management-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.management-header h2 {
+    font-weight: 700;
+    font-size: 30px;
+    color: #333;
+}
+
+/* ---------- TABLE CARD ---------- */
+.table-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 0;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+/* ---------- TABLE ----------- */
+.achievement-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.achievement-table th {
+    background: linear-gradient(135deg, rgb(255, 95, 62), #ff764d);
+    color: #fff;
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    border: none;
+}
+
+.achievement-table td {
+    padding: 14px 16px;
+    background: #fff;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 15px;
+}
+
+.achievement-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Row Hover */
+.achievement-row {
+    transition: all 0.25s ease;
+}
+
+.achievement-row:hover {
+    background: #f7faff;
+    transform: scale(1.01);
+    box-shadow: 0 4px 14px rgba(150, 180, 255, 0.2);
+}
+
+/* ---------- BADGES ---------- */
+.badge-achievement {
+    background: #e8f1ff;
+    color: #2f6bff;
+    padding: 6px 10px;
+    font-size: 13px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* ---------- BUTTONS ---------- */
+.btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+}
+
+/* Delete Button */
+.btn-delete {
+    background: #ff4b4b;
+    color: white;
+    transition: 0.25s ease;
+}
+
+.btn-delete:hover {
+    background: #d93636;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .achievement-table th, .achievement-table td {
+        font-size: 12px;
+        padding: 10px;
+    }
+
+    .management-header h2 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="achievement-management-container">
+    
+    <div class="management-header">
+        <h2>🏅 Achievements</h2>
+    </div>
+
+    <div class="table-card">
+        <table class="achievement-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Achievement</th>
+                    <th>Description</th>
+                    <th>Awarded</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for achievement in achievements %}
+                <tr class="achievement-row">
+                    <td>
+                        <strong>{{ achievement.user.username }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="badge-achievement">{{ achievement.title }}</span>
+                    </td>
+
+                    <td>{{ achievement.description }}</td>
+                    <td>{{ achievement.awarded_at|date:"M d, Y H:i" }}</td>
+
+                    <td>
+                        <a href="{% url 'delete_achievement' achievement.id %}"  
+                           class="btn btn-delete">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

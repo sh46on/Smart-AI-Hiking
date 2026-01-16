@@ -1,0 +1,38 @@
+{% extends 'user/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">    
+    <div class="text-center mb-5">
+        <h2 class="mb-2">Your Achievements</h2>
+        <p class="text-muted">Track your hiking milestones</p>
+    </div>
+    
+    {% if achievements %}
+    <div class="row g-4">
+        {% for achievement in achievements %}
+        <div class="col-lg-4 col-md-6" style="background-color: azure; border-radius: 15px; padding: 15px;">
+            <div class="card h-100 shadow-sm border-0 transition">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-trophy text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ achievement.title }}</h5>
+                    <p class="card-text text-muted small">{{ achievement.description }}</p>
+                    <hr>
+                    <p class="text-muted mb-0"><small>📅 {{ achievement.awarded_at|date:"M d, Y" }}</small></p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <p class="text-muted fs-5">🏔️ You have not earned any achievements yet.</p>
+        <p class="text-muted">Start hiking to earn some!</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

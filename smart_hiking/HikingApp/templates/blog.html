@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+    <!-- Google font here -->
+    <link href='https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700' rel='stylesheet' type='text/css'>
+    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,700' rel='stylesheet' type='text/css'>
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400' rel='stylesheet' type='text/css'>
+    <link href="https://fonts.googleapis.com/css?family=Dosis:300,400,500,600,700,800" rel="stylesheet">
+    <!-- Latest compiled and minified CSS -->
+    <link rel='stylesheet' type='text/css' href="{% static 'css/bootstrap.min.css' %}">
+
+    <!--  Font Awesome CSS -->
+    <link rel='stylesheet' type='text/css' href="{% static 'css/font-awesome.min.css' %}">
+
+
+    <link rel='stylesheet' type='text/css' href="{% static 'css/style.css' %}">
+    <!-- Custom CSS -->
+    <link rel='stylesheet' type='text/css' href="{% static 'css/blog-style.css' %}">
+
+    <!-- Latest compiled and minified JavaScript -->
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    <!-- Middle Wrapper Start Here-->
+
+    <section class="blog_wrapper">
+
+        <div class="container">
+            <div class="heading-top">
+                <h1>BLOG</h1>
+                <p>
+                    Trails, tips and gear guides for better hikes
+                </p>
+            </div>
+            <div class="row">
+                <div class="col-md-9 col-sm-8">
+                    <div class="post_block">
+                        <div class="col-md-12">
+                            <div class="col-md-5">
+                                <img src="{% static 'images/blog/post_img.jpg' %}" alt="Top 10 Day Hikes">
+                            </div>
+                            <div class="col-md-7">
+                                <h2>Top 10 Day Hikes Near Yosemite</h2>
+
+                                <p>Discover scenic routes, difficulty levels and best times to hike these classic day trails around Yosemite National Park. Perfect for planning weekend adventures.</p>
+
+                                <a href="{% url 'single_post' %}" class="read_more">Read More</a>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+
+
+                    <div class="post_block">
+                        <div class="col-md-12">
+                            <div class="col-md-5">
+                                <img src="{% static 'images/blog/post_img2.jpg' %}" alt="Backpacking checklist">
+                            </div>
+                            <div class="col-md-7">
+                                <h2>Essential Backpacking Checklist</h2>
+
+                                <p>A practical checklist covering shelter, sleep system, cook kit, food planning, navigation and safety items to ensure your multi-day trek goes smoothly.</p>
+
+                                <a href="{% url 'single_post' %}" class="read_more">Read More</a>
+
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+
+
+                    <div class="post_block">
+                        <div class="col-md-12">
+                            <div class="col-md-5">
+                                <img src="{% static 'images/blog/post_img3.jpg' %}" alt="Choosing hiking boots">
+                            </div>
+                            <div class="col-md-7">
+                                <h2>How to Choose the Right Hiking Boots</h2>
+
+                                <p>Compare types, fit tips and break-in advice so you can pick boots that match your terrain, pack weight and hiking frequency.</p>
+
+                                <a href="{% url 'single_post' %}" class="read_more">Read More</a>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="pagination-container text-center">
+                        <ul class="pagination">
+                            <li class="previous"><a href="#">Previous</a></li>
+                            <li><a href="#">1</a></li>
+                            <li class="active"><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">4</a></li>
+                            <li><a href="#">5</a></li>
+                            <li class="next"><a href="#">Next</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!--Sidebar Start Here-->
+                <div class="col-md-3 col-sm-4">
+                    <div class="sidebar">
+                        <div class="form-group">
+                            <input type="text" class="form-control" placeholder="Search trails, parks or gear">
+                            <button type="submit" class="submit">Search</button>
+                        </div>
+
+                        <div class="widget">
+                            <h2 class="heading">Category</h2>
+
+                            <ul>
+                                <li><a href="">Day Hikes</a></li>
+                                <li><a href="">Backpacking</a></li>
+                                <li><a href="">Gear Reviews</a></li>
+                                <li><a href="">Trail Safety</a></li>
+                            </ul>
+
+                        </div>
+
+
+                        <div class="widget">
+                            <h2 class="heading">Archive</h2>
+
+                            <ul>
+                                <li><a href="">January 2026</a></li>
+                                <li><a href="">November 2025</a></li>
+                                <li><a href="">August 2025</a></li>
+                                <li><a href="">May 2025</a></li>
+                            </ul>
+
+                        </div>
+
+
+                        <div class="widget">
+                            <h2 class="heading">Recent Post</h2>
+
+                            <ul>
+                                <li><a href="{% url 'single_post' %}">Trail Navigation Basics</a></li>
+                                <li><a href="{% url 'single_post' %}">Lightweight Shelter Options</a></li>
+                                <li><a href="{% url 'single_post' %}">Hydration Strategies for Hot Hikes</a></li>
+                                <li><a href="{% url 'single_post' %}">Leave No Trace: Practical Tips</a></li>
+                            </ul>
+
+                        </div>
+
+
+                    </div>
+                </div>
+                <!--Sidebar End Here-->
+
+            </div>
+        </div>
+        <div class="clearfix"></div>
+    </section>
+
+   {% endblock %}

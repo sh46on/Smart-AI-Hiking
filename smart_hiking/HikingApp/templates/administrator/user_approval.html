@@ -1,0 +1,133 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+
+<style>
+    .user-table-container {
+        margin-top: 20px;
+        overflow-x: auto;
+        min-height: 600px;
+    }
+
+    .user-table {
+        width: 80%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: auto;
+    }
+
+    .user-table thead th {
+    background-color: #f16e51;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 15px;
+        border: none;
+    }
+
+    .user-row {
+        background: white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        transition: 0.2s;
+    }
+
+    .user-row:hover {
+        transform: scale(1.01);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .user-table td {
+        padding: 14px;
+        font-size: 14px;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* Buttons */
+    .btn-approve, .btn-reject {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        color: white;
+        font-size: 13px;
+    }
+
+    .btn-approve {
+        background-color: #28a745;
+    }
+    .btn-approve:hover {
+        background-color: #218838;
+    }
+
+    .btn-reject {
+        background-color: #dc3545;
+    }
+    .btn-reject:hover {
+        background-color: #c82333;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 20px;
+        font-size: 15px;
+        color: gray;
+    }
+</style>
+
+<div class="user-table-container">
+    <table class="user-table">
+        <thead>
+            <tr>
+                <th  >Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Contact</th>
+                <th>Place</th>
+                <th>DOB</th>
+                <th colspan="2" style="text-align: center;" >Manage</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for profile in UserProfiles %}
+            <tr class="user-row">
+                <td  >{{ profile.user.first_name }} {{ profile.user.last_name }}</td>
+                <td>{{ profile.user.username }}</td>
+                <td>{{ profile.user.email }}</td>
+                <td>{{ profile.emergency_contact }}</td>
+                <td>{{ profile.place }}</td>
+                <td>{{ profile.dob }}</td>
+                <td>
+                    <a href="{% url 'edit_user' profile.user.id %}" class="btn btn-secondary">Edit</a>
+                </td>
+                <td>
+                    <a href="{% url 'delete_user' profile.user.id %}" class="btn btn-danger">Delete</a>
+                </td>
+                <td>
+                    {% if profile.user.is_active %}
+                    <form method="post" action="{% url 'reject_user' profile.user.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button class="btn-reject" type="submit">Reject</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'approve_user' profile.user.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button class="btn-approve" type="submit">Approve</button>
+                    </form>
+                    {% endif %}
+                </td>
+                
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="no-data">No pending user approvals.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

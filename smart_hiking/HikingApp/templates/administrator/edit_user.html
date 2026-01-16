@@ -1,0 +1,134 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+
+<style>
+/* Center container and add spacing */
+.container {
+    padding: 30px 15px;
+    margin-top: -30px;
+}
+
+/* Card styling */
+.card {
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* Card header */
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: none;
+    text-align: center;
+    border-radius: 5px;
+    padding: 1px 0;
+    margin-bottom: 10px;
+}
+
+.card-header h3 {
+    font-weight: 700;
+    color: #333;
+    
+}
+
+/* Form spacing */
+.card-body .mb-3 {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #555;
+}
+
+/* Footer buttons */
+.card-footer {
+    background-color: #f8f9fa;
+    border-top: none;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 25px;
+    border-radius: 5px;
+}
+
+/* Buttons styling */
+.btn-primary {
+    background-color: #4A90E2;
+    border: none;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+}
+
+.btn-primary:hover {
+    background-color: #357ac8;
+}
+
+.btn-outline-secondary {
+    background-color: #de5f46;
+    color: white;
+    border: none;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #c94f3a;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+}
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3  >Edit {{ user_profile.display_name|default_if_none:"User" }}'s Profile</h3>
+                </div>
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="id_display_name" class="form-label">Display Name</label>
+                            <input type="text" name="display_name" id="id_display_name" class="form-control" value="{{ user_profile.display_name|default_if_none:'' }}" placeholder="Enter display name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_emergency_contact" class="form-label">Emergency Contact</label>
+                            <input type="tel" name="emergency_contact" id="id_emergency_contact" class="form-control" value="{{ user_profile.emergency_contact|default_if_none:'' }}" placeholder="+1 (555) 555-5555">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_dob" class="form-label">Date of Birth</label>
+                            <input type="date" name="dob" id="id_dob" class="form-control" value="{{ user_profile.dob|date:'Y-m-d' }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_place" class="form-label">Place</label>
+                            <input type="text" name="place" id="id_place" class="form-control" value="{{ user_profile.place|default_if_none:'' }}" placeholder="City, Country">
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <a href="{% url 'user_management' %}" style="width: 150px;"  class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" style="width: 150px;" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

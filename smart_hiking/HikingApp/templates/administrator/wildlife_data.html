@@ -1,0 +1,379 @@
+{% extends 'administrator/base.html' %}
+{% block content %}
+
+<style>
+/* ---------- GENERAL ---------- */
+.wildlife-header {
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.wildlife-header h2 {
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 10px;
+    font-size: 32px;
+}
+
+.wildlife-header p {
+    color: #666;
+    font-size: 14px;
+}
+
+.btn-tab-switch {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+    justify-content: center;
+}
+
+.btn-tab-switch .btn {
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.btn-tab-switch .btn.active {
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.3);
+    transform: translateY(-2px);
+}
+
+/* ---------- SLIDE PANELS ---------- */
+#wildlife-wrapper {
+    width: 200%;
+    display: flex;
+    transition: transform 0.4s ease-in-out;
+    height: auto;
+}
+
+#wildlife-container {
+    overflow: hidden;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.panel {
+    width: 50%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    color: #222;
+    border-bottom: 3px solid #ff7461;
+    padding-bottom: 15px;
+}
+
+.panel label {
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 8px;
+    display: block;
+    font-size: 14px;
+}
+
+.panel input.form-control,
+.panel textarea.form-control,
+.panel select.form-control {
+    border-radius: 8px;
+    border: 1.5px solid #ddd;
+    padding: 11px 14px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    height: 42px;
+}
+
+.panel input.form-control:focus,
+.panel textarea.form-control:focus,
+.panel select.form-control:focus {
+    border-color: #ff7461;
+    box-shadow: 0 0 0 4px rgba(255, 116, 97, 0.1);
+}
+
+/* ---------- FORM GRID ---------- */
+.add-wildlife-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 18px;
+}
+
+.add-wildlife-form .full-width {
+    grid-column: 1 / -1;
+}
+
+.panel button.btn-success {
+    grid-column: 1 / -1;
+    padding: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    margin-top: 15px;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.panel button.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+}
+
+/* ---------- TABLE ---------- */
+.table-wrapper {
+    max-height: 480px;
+    overflow-y: auto;
+    border-radius: 8px;
+}
+
+.table {
+    margin: 0;
+    font-size: 14px;
+    min-width: 100%;
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #ff7461 0%, #ff5a47 100%);
+    color: white;
+    font-weight: 700;
+    border: none;
+    padding: 14px 12px;
+    position: sticky;
+    top: 0;
+}
+
+.table tbody td {
+    vertical-align: middle;
+    padding: 14px 12px;
+    border-color: #f0f0f0;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #fafafa;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.table img {
+    border-radius: 6px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.table .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+    margin: 0 3px;
+    transition: all 0.2s ease;
+}
+
+.table .btn-warning {
+    background-color: #ffc107;
+    border: none;
+    color: #333;
+}
+
+.table .btn-warning:hover {
+    background-color: #ffb300;
+    transform: translateY(-1px);
+}
+
+.table .btn-danger:hover {
+    transform: translateY(-1px);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1024px) {
+    .add-wildlife-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .panel {
+        padding: 30px;
+    }
+    
+    .panel h3 {
+        font-size: 20px;
+    }
+    
+    .btn-tab-switch {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="container mt-5">
+    <div class="wildlife-header">
+        <h2>🐾 Wildlife Data Management</h2>
+    </div>
+
+    <div class="btn-tab-switch">
+        <button class="btn active" style="background-color: #f16e51; color: white;" onclick="switchTab('add', this)">
+            <i class="bi bi-plus-circle"></i> Add Wildlife
+        </button>
+        <button class="btn" style="background-color: #f16e51; color: white;" onclick="switchTab('manage', this)">
+            <i class="bi bi-table"></i> Manage Widlife
+        </button>
+    </div>
+
+    <div id="wildlife-container">
+        <div id="wildlife-wrapper">
+
+            <!-- ADD WILDLIFE FORM -->
+            <div class="panel">
+                <h3>Add New Wildlife Risk</h3>
+                <form method="POST" enctype="multipart/form-data" class="add-wildlife-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="create_wildlife" value="1"/>
+
+                    <div>
+                        <label>Species Name *</label>
+                        <input type="text" name="species" class="form-control" placeholder="e.g., Black Bear" required>
+                    </div>
+
+                    <div >
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" placeholder="Describe the wildlife..." rows="3"></textarea>
+                    </div>
+
+                    <div>
+                        <label>Risk Level *</label>
+                        <select name="level" class="form-control" required>
+                            <option value="">Select level</option>
+                            <option value="1">🟢 1 (Low)</option>
+                            <option value="2">🟡 2</option>
+                            <option value="3">🟠 3 (Medium)</option>
+                            <option value="4">🔴 4</option>
+                            <option value="5">⛔ 5 (High)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Category *</label>
+                        <select name="category" class="form-control" required>
+                            <option value="">Select category</option>
+                            <option value="animal">Animal</option>
+                            <option value="insect">Insect</option>
+                            <option value="reptile">Reptile</option>
+                            <option value="plant">Dangerous Plant</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Frequency *</label>
+                        <select name="frequency" class="form-control" required>
+                            <option value="">Select frequency</option>
+                            <option value="rare">Rare</option>
+                            <option value="uncommon">Uncommon</option>
+                            <option value="common">Common</option>
+                            <option value="frequent">Frequent</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Trail</label>
+                        <select name="trail" class="form-control">
+                            <option value="">-- General / All Trails --</option>
+                            {% for t in trails %}
+                            <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+
+                    <div>
+                        <label>Safe Distance (meters)</label>
+                        <input type="number" name="safe_distance" class="form-control" min="0" placeholder="Distance in meters">
+                    </div>
+
+                    <div class="full-width">
+                        <label>Precautions</label>
+                        <textarea name="precautions" class="form-control" placeholder="Safety precautions..." rows="3"></textarea>
+                    </div>
+
+                    <div class="full-width">
+                        <label>First Aid</label>
+                        <textarea name="first_aid" class="form-control" placeholder="First aid instructions..." rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-plus-lg"></i> Add Wildlife
+                    </button>
+                </form>
+            </div>
+
+            <!-- MANAGE TABLE -->
+            <div class="panel">
+                <h3>Manage Wildlife Risks</h3>
+                <div class="table-wrapper">
+                    {% if risks %}
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Species</th>
+                                <th>Level</th>
+                                <th>Trail</th>
+                                <th>Frequency</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in risks %}
+                            <tr>
+                                <td>
+                                    {% if r.image %}
+                                    <img src="{{ r.image.url }}" width="60" alt="{{ r.species }}">
+                                    {% else %}
+                                    <span class="badge bg-secondary">No Image</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ r.species }}</strong></td>
+                                <td><span class="badge bg-danger">Level {{ r.level }}</span></td>
+                                <td>{{ r.trail|default:"General" }}</td>
+                                <td><span class="badge bg-info">{{ r.frequency }}</span></td>
+                                <td>
+                                    <a href="{% url 'edit_wildlife_risk' r.id %}" class="btn btn-warning btn-sm">Edit</a>
+                                    <a href="{% url 'delete_wildlife_risk' r.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted text-center mt-4">No wildlife risks added yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tab, button) {
+    const wrapper = document.getElementById("wildlife-wrapper");
+    const buttons = document.querySelectorAll(".btn-tab-switch .btn");
+    buttons.forEach(btn => btn.classList.remove("active"));
+    button.classList.add("active");
+    wrapper.style.transform = (tab === "add") ? "translateX(0%)" : "translateX(-50%)";
+}
+</script>
+
+{% endblock %}

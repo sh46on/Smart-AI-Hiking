@@ -1,0 +1,225 @@
+{% extends 'administrator/base.html' %}
+{% block content %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+/* Custom modal CSS */
+.custom-modal {
+    display: none;
+    position: fixed;
+    z-index: 1050;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.custom-modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    border-radius: 10px;
+    padding: 20px;
+    width: 80%;
+    max-width: 900px;
+    position: relative;
+}
+
+.custom-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#customMap {
+    height: 450px;
+    border-radius: 10px;
+}
+</style>
+<br>
+<div class="container mt- standout">
+    <a href="{% url 'send_notification' %}" style="float: right;" class="btn btn-primary" >Send Notifications</a>
+    <h2 class="mb-4">SOS Alerts</h2>
+    
+
+
+    <table class="table table-bordered table-striped">
+        <thead style="background:#ff7461; color:white;">
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Message</th>
+                <th>Trail</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+                <th>Map</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for sos in sos_logs %}
+            <tr>
+                <td>{{ sos.id }}</td>
+                <td>{{ sos.user }}</td>
+                <td>{{ sos.message }}</td>
+                <td>{{ sos.location }}</td>
+                <td>{{ sos.sent_at }}</td>
+                <td>
+                    {% if sos.handled %}
+                        <span class="badge bg-success">Handled</span>
+                    {% else %}
+                        <span class="badge bg-danger">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if sos.handled %}
+                        <button class="btn btn-secondary btn-sm" disabled>Completed</button>
+                    {% else %}
+                        <a href="{% url 'mark_sos_handled' sos.id %}" class="btn btn-success btn-sm">Mark as Handled</a>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if sos.location and sos.location.latitude and sos.location.longitude %}
+                        <button class="btn btn-primary btn-sm open-map-btn"
+                                data-lat="{{ sos.location.latitude }}"
+                                data-lng="{{ sos.location.longitude }}"
+                                data-name="{{ sos.location.path_name }}">
+                            View Map
+                        </button>
+                    {% else %}
+                        <span class="text-muted">No Coordinates</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Custom Modal -->
+<div id="sosCustomModal" class="custom-modal">
+    <div class="custom-modal-content">
+        <span class="custom-close">&times;</span>
+        <h5>Trail Location Map</h5>
+        <div id="customMap"></div>
+        <br>
+        <button style="margin-left: auto; margin-right: auto; display: block;" id="locateUserBtn" class="btn btn-info mt-2">Show My Location & Nearest Route</button>
+    </div>
+</div>
+
+<script>
+let map = null;
+let userMarker = null;
+let routeLine = null;
+
+const modal = document.getElementById("sosCustomModal");
+const closeBtn = modal.querySelector(".custom-close");
+const mapContainerId = "customMap";
+const locateUserBtn = document.getElementById("locateUserBtn");
+
+document.querySelectorAll(".open-map-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const lat = parseFloat(this.dataset.lat);
+        const lng = parseFloat(this.dataset.lng);
+        const name = this.dataset.name;
+
+        if (!lat || !lng) {
+            alert("No coordinates available!");
+            return;
+        }
+
+        modal.style.display = "block";
+
+        // Remove previous map
+        if (map) map.remove();
+
+        // Initialize map
+        map = L.map(mapContainerId).setView([lat, lng], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        // SOS / Trail marker
+        L.marker([lat, lng], {
+            icon: L.icon({
+                iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+                iconSize: [32, 32]
+            })
+        }).addTo(map)
+          .bindPopup("<b>Trail: " + name + "</b>")
+          .openPopup();
+
+        map.invalidateSize();
+
+        // Save SOS coordinates for route
+        locateUserBtn.dataset.sosLat = lat;
+        locateUserBtn.dataset.sosLng = lng;
+    });
+});
+
+// Close modal
+closeBtn.onclick = function() {
+    modal.style.display = "none";
+    if (map) map.remove();
+};
+
+// Close modal when clicking outside content
+window.onclick = function(event) {
+    if (event.target == modal) {
+        modal.style.display = "none";
+        if (map) map.remove();
+    }
+};
+
+// Locate user & draw route
+locateUserBtn.addEventListener("click", function() {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser");
+        return;
+    }
+
+    const sosLat = parseFloat(this.dataset.sosLat);
+    const sosLng = parseFloat(this.dataset.sosLng);
+
+    navigator.geolocation.getCurrentPosition(position => {
+        const userLat = position.coords.latitude;
+        const userLng = position.coords.longitude;
+
+        // Remove previous marker/line
+        if (userMarker) map.removeLayer(userMarker);
+        if (routeLine) map.removeLayer(routeLine);
+
+        // Add user marker
+        userMarker = L.marker([userLat, userLng], {
+            icon: L.icon({
+                iconUrl: 'https://cdn-icons-png.flaticon.com/512/149/149060.png',
+                iconSize: [32, 32]
+            })
+        }).addTo(map)
+          .bindPopup("<b>Your Location</b>")
+          .openPopup();
+
+        // Draw route line (straight)
+        routeLine = L.polyline([[userLat, userLng], [sosLat, sosLng]], {
+            color: 'red',
+            weight: 4,
+            dashArray: '5,10'
+        }).addTo(map);
+
+        // Fit map to show both points
+        const bounds = L.latLngBounds([[userLat, userLng], [sosLat, sosLng]]);
+        map.fitBounds(bounds, {padding: [50, 50]});
+    }, err => {
+        alert("Unable to retrieve your location.");
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block title %}Checklist - {{ trail.name }}{% endblock %}
+
+{% block content %}
+
+<style>
+/* Page Layout */
+.checklist-container {
+    max-width: 700px;
+    margin: 40px auto;
+}
+
+/* Card */
+.checklist-card {
+    background: #fff;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+/* Header Trail Info */
+.trail-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.trail-header img {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.trail-name {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* Add New Item */
+.add-item-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.add-item-box input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+.add-item-btn {
+    padding: 0 20px;
+    background: #198754;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Checklist Items */
+.checklist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.item-left input {
+    width: 20px;
+    height: 20px;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.btn-save {
+    width: 100%;
+    margin-top: 15px;
+    background: #0d6efd;
+    color: white;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+}
+
+.back-btn {
+    margin-bottom: 15px;
+    display: inline-block;
+}
+</style>
+
+
+<div class="container checklist-container">
+
+  
+
+    <div class="checklist-card">
+
+        <!-- Trail Info -->
+        <div class="trail-header">
+            {% if trail.image %}
+                <img src="{{ trail.image.url }}">
+            {% else %}
+                <img src="{% static 'img/noimage.png' %}">
+            {% endif %}
+
+            <div>
+                <div class="trail-name">{{ trail.name }}</div>
+                <div style="color:#777">Your Checklist Plan</div>
+            </div>
+        </div>
+
+        <!-- Add New Item -->
+        <form method="post" class="mb-3">
+            {% csrf_token %}
+            <div class="add-item-box">
+                <input type="text" name="item_name" placeholder="Add item to checklist..." required>
+                <button type="submit" class="add-item-btn">
+                    <i class="bi bi-plus-circle">+</i>
+                </button>
+            </div>
+        </form>
+
+        <!-- Checklist Items -->
+        <form method="post">
+            {% csrf_token %}
+
+            {% for item in checklist %}
+            <div class="checklist-item">
+                <div class="item-left">
+                    <input type="checkbox" name="check_{{ item.id }}" 
+                           {% if item.checked %}checked{% endif %}>
+                    <span class="item-name">{{ item.name }}</span>
+                </div>
+
+                {% if item.checked %}
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                {% else %}
+                    <i class="bi bi-circle text-secondary fs-5"></i>
+                {% endif %}
+            </div>
+            {% empty %}
+                <p style="text-align:center; color:#777;">No items added yet.</p>
+            {% endfor %}
+
+            <button type="submit" class="btn-save">
+                <i class="bi bi-save"></i> Save Checklist
+            </button>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

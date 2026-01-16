@@ -1,0 +1,94 @@
+{% extends "administrator/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .notify-card {
+        max-width: 750px;
+        margin: auto;
+        background: #fff;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    .notify-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+    }
+    .form-label {
+        font-weight: 600;
+    }
+    .btn-send {
+        background: #0d6efd;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.7rem 1.5rem;
+        border-radius: 10px;
+        width: 100%;
+    }
+    .btn-send:hover {
+        background: #0a58ca;
+    }
+</style>
+
+<br>
+
+
+<div class="container py-4">
+
+    <div class="notify-card">
+
+        <h3 class="notify-title">📢 Send Notification</h3>
+
+        <form action="" method="POST">
+            {% csrf_token %}
+
+            <!-- Notification Text -->
+            <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea name="messages" class="form-control" rows="3" placeholder="Enter notification message..." required></textarea>
+            </div>
+
+            <!-- Choose Target -->
+            <div class="mb-3">
+                <label class="form-label">Send To</label>
+                <select id="send_to" name="send_to" class="form-control" onchange="toggleUserList()">
+                    <option value="all">All Users</option>
+                    <option value="selected">Selected Users</option>
+                </select>
+            </div>
+
+            <!-- User Multi-Select -->
+            <div class="mb-3" id="userSelectBox" style="display:none;">
+                <label class="form-label">Select Users</label>
+                <select name="users" class="form-control" multiple size="6">
+                    {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted">Hold CTRL to select multiple users.</small>
+            </div>
+            <br>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-send">Send Notification</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+function toggleUserList() {
+    let type = document.getElementById("send_to").value;
+    let box = document.getElementById("userSelectBox");
+    box.style.display = (type === "selected") ? "block" : "none";
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "user/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    body {
+        background: #f6f8fb;
+    }
+
+    .notif-container {
+        max-width: 900px;
+        margin: auto;
+        padding: 2rem 1rem;
+    }
+
+    .notif-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2d3d;
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .notif-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 1.3rem 1.4rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        border-left: 5px solid #0d6efd;
+        transition: 0.25s ease;
+        position: relative;
+    }
+
+    .notif-card.unread {
+        border-left-color: #dc3545;
+        background: #fff7f7;
+    }
+
+    .notif-card:hover {
+        transform: scale(1.01);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .notif-icon {
+        font-size: 1.7rem;
+        color: #0d6efd;
+        margin-right: 10px;
+    }
+
+    .notif-message {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 4px;
+    }
+
+    .notif-time {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .empty-box {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #6c757d;
+    }
+
+    .empty-box img {
+        width: 120px;
+        opacity: 0.8;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .notif-card {
+            padding: 1rem;
+        }
+        .notif-message {
+            font-size: .95rem;
+        }
+    }
+</style>
+
+
+<div class="notif-container">
+    
+    <h2 class="notif-title">🔔 Your Notifications</h2>
+
+    {% if notifications %}
+        {% for notif in notifications %}
+            <div class="notif-card {% if not notif.read %}unread{% endif %}">
+                <div class="d-flex align-items-start">
+                    <div class="notif-icon">📢</div>
+                    <div>
+                        <div class="notif-message">{{ notif.message }}</div>
+                        <div class="notif-time">{{ notif.created_at|date:"M d, Y - h:i A" }}</div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/4076/4076500.png" alt="no notifications">
+            <h5>No Notifications</h5>
+            <p>You’re all caught up!</p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

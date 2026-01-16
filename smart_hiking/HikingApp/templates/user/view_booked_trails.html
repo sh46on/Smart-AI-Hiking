@@ -1,0 +1,221 @@
+{% extends 'user/base.html' %}
+
+{% block content %}
+<style>
+/* ---------- Page ---------- */
+.container {
+    max-width: 1200px;
+}
+
+/* ---------- Grid ---------- */
+.row {
+    row-gap: 32px;
+}
+
+/* ---------- Card ---------- */
+.trail-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.trail-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.14);
+}
+
+/* ---------- Image ---------- */
+.trail-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 14px;
+}
+
+/* ---------- Text ---------- */
+.trail-card h5 {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.trail-card p {
+    font-size: 14px;
+    color: #666;
+    margin: 2px 0;
+}
+
+/* ---------- Actions ---------- */
+.card-actions {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+}
+
+/* ---------- Buttons ---------- */
+.btn-custom {
+    border: none;
+    border-radius: 22px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: #fff;
+}
+
+.btn-delete:hover {
+    background: #b02a37;
+}
+
+.btn-checklist {
+    background: #28a745;
+    color: #fff;
+}
+
+.btn-checklist:hover {
+    background: #1f8a3a;
+}
+
+/* ---------- Modal ---------- */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 18px;
+    padding: 22px;
+    width: 90%;
+    max-width: 420px;
+    margin: 10% auto;
+    position: relative;
+}
+
+.close-modal {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 22px;
+    cursor: pointer;
+    color: #888;
+}
+
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+</style>
+
+
+<div class="container">
+    <h2 class="mb-4 text-center">Your Booked Treks</h2>
+    <br>
+    <div class="row justify-content-center">
+        {% for plan in hike_plans %}
+        <div class="col-sm-10 col-md-6 col-lg-4 d-flex align-items-stretch">
+            <div class="trail-card w-100">
+                <img src="{{ plan.trail.image.url }}" alt="{{ plan.trail.name }}">
+                <h5 class="card-title mt-2">{{ plan.trail.name }}</h5>
+                <p class="card-text">Start: {{ plan.planned_start }}</p>
+                <p class="card-text">End: {{ plan.planned_end }}</p>
+                {% if plan.approved %}
+                <div class="card-actions">
+                    <a href="{% url 'delete_bookings' plan.id %}" class="btn-custom btn-delete" >Delete</a>
+                    <button class="btn-custom btn-checklist" onclick="showChecklistModal(event,{{ plan.id }})">Checklist</button>
+                    <a href="{% url 'go_hiking' plan.id %}" class="btn-custom btn-primary" >Go</a>
+
+                </div>
+                {% else %}
+                <div class="card-actions">
+                    <span class="text-danger">Access Pending - Approval</span>
+                </div>
+                {% endif %}
+                </div>
+
+
+
+<div id="checklist-modal-{{ plan.id }}" class="modal">
+    <div class="modal-content" onclick="event.stopPropagation()" >
+        <span class="close-modal" onclick="closeChecklistModal({{ plan.id }})">&times;</span>
+        <h5>Checklist</h5>
+
+        <form method="post" action="{% url 'save_checklist' plan.id %}">
+            {% csrf_token %}
+
+            {% for checklist in checklists %}
+                {% if checklist.plan == plan %}
+                    <div class="checklist-item">
+                        <input 
+                            type="checkbox"
+                            name="checklist_items"
+                            value="{{ checklist.id }}"
+                            id="checklist-{{ checklist.id }}-{{ plan.id }}"
+                                {% if checklist.checked %}checked{% endif %}
+
+                        >
+                        <label for="checklist-{{ checklist.id }}-{{ plan.id }}">
+                            {{ checklist.name }}
+                        </label>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="text-center mt-3">
+                <button type="submit" class="btn-custom btn-checklist">
+                    Save Checklist
+                </button>
+            </div>
+        </form>
+    </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center">You have no booked treks.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function showChecklistModal(event, planId) {
+    event.stopPropagation(); // stop bubbling
+    document.getElementById('checklist-modal-' + planId).style.display = 'block';
+}
+
+function closeChecklistModal(planId) {
+    document.getElementById('checklist-modal-' + planId).style.display = 'none';
+}
+
+/* Close modal ONLY when clicking the backdrop */
+document.addEventListener('click', function (event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+});
+</script>
+
+
+{% endblock %}

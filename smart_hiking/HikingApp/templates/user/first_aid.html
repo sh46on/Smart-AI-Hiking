@@ -1,0 +1,640 @@
+{% extends 'user/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+/* 🎨 Warm Orange Theme (#f04c26) */
+:root {
+    --primary-dark: #2b0b07;
+    --primary-accent: #f04b26a1; /* main theme color requested */
+    --accent-dark: #c43a1f;
+    --accent-light: #ff8a5a;
+    --soft-peach: #ffece6;
+    --card-bg: #2a140d;
+    --card-border: #3b1e17;
+    --text-light: #afafae;
+    --text-muted: #f7c9b6;
+    --danger: #ff6b6b;
+    --warning: #ffd93d;
+    --info: #6bc5f8;
+}
+
+/* Base Styles */
+body {
+    background: linear-gradient(135deg, #2b0b07 0%, #421b12 100%);
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+    background: linear-gradient(135deg, var(--primary-accent) 0%, #3b120971 100%);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin: 2rem auto;
+    width: 85%;
+    max-width: 1000px;
+    border-radius: 20px;
+    border: 1px solid rgba(240,76,38,0.18);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    position: relative;
+    overflow: hidden;
+}
+
+header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-light), var(--accent-dark));
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff 0%, var(--soft-peach) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    margin: 10px 0 0;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+/* Main Container */
+.aid-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* Search Area */
+.aid-search-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 2rem auto 2.5rem;
+    position: relative;
+}
+
+.aid-search-box {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: rgb(64, 14, 3);
+    backdrop-filter: blur(6px);
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(240,76,38,0.12);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    transition: all 0.3s ease;
+}
+
+.aid-search-box:focus-within {
+    transform: translateY(-2px);
+    border-color: var(--accent-light);
+    box-shadow: 0 12px 40px rgba(240,76,38,0.18);
+}
+
+.aid-search-box input {
+    flex: 1;
+    padding: 16px 20px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-light);
+    outline: none;
+    font-size: 1.05rem;
+    transition: all 0.3s ease;
+}
+
+.aid-search-box input:focus {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 0 2px rgba(240,76,38,0.12);
+}
+
+.aid-search-box input::placeholder {
+    color: rgba(247,201,182,0.6);
+}
+
+.aid-search-box button {
+    padding: 16px 28px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-dark) 100%);
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 20px rgba(240,76,38,0.18);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.aid-search-box button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(240,76,38,0.28);
+}
+
+.aid-search-box button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    transition: 0.5s;
+}
+
+.aid-search-box button:hover::after {
+    left: 100%;
+}
+
+/* Grid Layout */
+#aidGuideGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-top: 2rem;
+}
+
+/* Cards */
+.aid-card {
+    background: linear-gradient(145deg, var(--card-bg) 0%, #2e160d 100%);
+    padding: 24px;
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    min-height: 240px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+}
+
+.aid-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent-light), var(--accent-dark));
+}
+
+.aid-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--accent-light);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.38),
+                0 0 0 1px rgba(240,76,38,0.12);
+}
+
+.aid-card h2 {
+    color: var(--text-light);
+    font-size: 1.3rem;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    padding-left: 10px;
+}
+
+.aid-card h2::before {
+    font-size: 1.5rem;
+}
+
+.aid-card ul {
+    margin: 0 0 0 26px;
+    padding: 0;
+    flex-grow: 1;
+}
+
+.aid-card li {
+    margin: 12px 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    position: relative;
+    padding-left: 8px;
+}
+
+.aid-card li::marker {
+    color: var(--accent-light);
+}
+
+/* Warm category accents */
+.aid-card:nth-child(1)::before { background: linear-gradient(180deg, #ff8a5a, #f04c26); }
+.aid-card:nth-child(2)::before { background: linear-gradient(180deg, #ff7a3c, #c43a1f); }
+.aid-card:nth-child(3)::before { background: linear-gradient(180deg, #ffb07a, #ff8a5a); }
+.aid-card:nth-child(4)::before { background: linear-gradient(180deg, #f57c54, #d94b2f); }
+.aid-card:nth-child(5)::before { background: linear-gradient(180deg, #ff9e66, #f04c26); }
+.aid-card:nth-child(6)::before { background: linear-gradient(180deg, #d96b3f, #b84a2a); }
+.aid-card:nth-child(7)::before { background: linear-gradient(180deg, #ff6b6b, #ee5a52); }
+.aid-card:nth-child(8)::before { background: linear-gradient(180deg, #ff8a5a, #f04c26); }
+.aid-card:nth-child(9)::before { background: linear-gradient(180deg, #ff9a3c, #ff7f50); }
+.aid-card:nth-child(10)::before { background: linear-gradient(180deg, #f5a36d, #e07a4f); }
+.aid-card:nth-child(11)::before { background: linear-gradient(180deg, #ff8a5a, #c43a1f); }
+
+/* Tip Box */
+.aid-tip {
+    max-width: 800px;
+    margin: 2rem auto;
+    color: black;
+    background: linear-gradient(135deg, rgba(240, 75, 38, 0.573) 0%, rgba(43, 11, 7, 0.677) 100%);
+    backdrop-filter: blur(8px);
+    padding: 20px 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(240,76,38,0.12);
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.05rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+.aid-tip::before {
+    content: '💡';
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+    margin-top: 3rem;
+    font-size: 1rem;
+    border-top: 1px solid rgba(240,76,38,0.06);
+    position: relative;
+}
+
+footer::before {
+    content: '🏕️';
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+}
+
+/* Animation for search results */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.aid-card {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.aid-hidden {
+    display: none !important;
+}
+
+/* Search result counter */
+.search-results {
+    text-align: center;
+    color: var(--text-muted);
+    margin: 1rem 0;
+    font-size: 0.95rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    header {
+        width: 90%;
+        padding: 2rem 1.5rem;
+        margin: 1rem auto;
+    }
+    
+    header h1 {
+        font-size: 1.8rem;
+    }
+    
+    header p {
+        font-size: 1rem;
+    }
+    
+    .aid-search-box {
+        flex-direction: column;
+        padding: 16px;
+    }
+    
+    .aid-search-box input,
+    .aid-search-box button {
+        width: 100%;
+    }
+    
+    #aidGuideGrid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .aid-card {
+        min-height: auto;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .aid-container {
+        padding: 1rem;
+    }
+    
+    header {
+        padding: 1.5rem 1rem;
+    }
+    
+    header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .aid-tip {
+        padding: 16px;
+        font-size: 0.95rem;
+    }
+    
+    .aid-tip::before {
+        position: static;
+        display: block;
+        margin-bottom: 8px;
+        transform: none;
+    }
+}
+</style>
+
+<br><br>
+
+<header>
+    <h1>🏕️ Offline Hiking First Aid & Survival Guide</h1>
+    <p>Wildlife • Bites • Stings • Plant Hazards • Emergency Response</p>
+</header>
+
+<div class="aid-container">
+
+<div class="aid-search-wrap">
+    <div class="aid-search-box" role="search" aria-label="Search first aid guide">
+        <input type="text" id="aidSearchInput" placeholder="🔍 Search: snake bite, bear attack, rash, fracture..." aria-label="Search topics">
+        <button id="aidSearchBtn" onclick="aidSearchGuide()">Search Guide</button>
+    </div>
+</div>
+
+<p class="aid-tip"><b>Important:</b> This guide works offline. Stay calm, assess situation, ensure safety first before administering aid.</p>
+
+<div id="searchResults" class="search-results"></div>
+
+<div id="aidGuideGrid">
+
+<!-- Wildlife Section -->
+<div class="aid-card">
+    <h2>🐻 Bear Encounter / Attack</h2>
+    <ul>
+        <li>Stay calm. Do NOT run or make sudden movements</li>
+        <li>Back away slowly while facing the bear</li>
+        <li>Make yourself look bigger and speak firmly</li>
+        <li>If it charges (brown/black bear) → Fight back aggressively</li>
+        <li>If injured → Clean wounds thoroughly, apply pressure</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🐍 Snake Bite</h2>
+    <ul>
+        <li>Stay still to slow venom circulation</li>
+        <li>Immobilize limb at heart level</li>
+        <li>Remove rings, watches, and tight clothing</li>
+        <li>Do NOT suck venom, cut wound, or apply ice</li>
+        <li>Seek immediate medical help - identify snake if safe</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🐜 Insect / Bee / Wasp Stings</h2>
+    <ul>
+        <li>Scrape stinger out sideways (don't squeeze)</li>
+        <li>Wash with soap and clean water</li>
+        <li>Apply cold compress for swelling</li>
+        <li>Watch for allergic reaction - breathing difficulty → emergency</li>
+        <li>Multiple stings require medical attention</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🐺 Wild Animal Bite</h2>
+    <ul>
+        <li>Wash wound with soap and water for 10 minutes</li>
+        <li>Apply firm pressure to stop bleeding</li>
+        <li>Cover with clean bandage</li>
+        <li>Urgent medical care required (rabies risk)</li>
+        <li>Report incident to wildlife authorities</li>
+    </ul>
+</div>
+
+<!-- Plants Section -->
+<div class="aid-card">
+    <h2>🌿 Poisonous Plants / Rash</h2>
+    <ul>
+        <li>Wash skin immediately with soap and water</li>
+        <li>Do not rub affected area</li>
+        <li>Apply cold compress to reduce itching</li>
+        <li>Use calamine lotion for relief</li>
+        <li>Severe swelling or breathing issues → emergency</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🌵 Thorn / Cactus Injury</h2>
+    <ul>
+        <li>Remove thorns gently with tweezers</li>
+        <li>Clean wound with antiseptic</li>
+        <li>Cover with sterile bandage</li>
+        <li>Watch for signs of infection</li>
+        <li>Large or deep punctures need medical attention</li>
+    </ul>
+</div>
+
+<!-- Medical Emergencies -->
+<div class="aid-card">
+    <h2>💥 Fracture / Broken Bone</h2>
+    <ul>
+        <li>Do NOT move injured person unnecessarily</li>
+        <li>Immobilize with splint (stick + cloth)</li>
+        <li>Do NOT try to straighten or realign</li>
+        <li>Apply cold pack to reduce swelling</li>
+        <li>Seek immediate medical help</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🩸 Heavy Bleeding</h2>
+    <ul>
+        <li>Apply direct pressure with clean cloth</li>
+        <li>Elevate wound above heart if possible</li>
+        <li>Don't remove soaked cloth - add more layers</li>
+        <li>Use pressure points if direct pressure fails</li>
+        <li>Emergency help required immediately</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🔥 Burns</h2>
+    <ul>
+        <li>Cool with clean running water for 10-20 minutes</li>
+        <li>Do not break blisters</li>
+        <li>Cover loosely with sterile non-stick dressing</li>
+        <li>Do not apply creams or butter</li>
+        <li>Large or deep burns need emergency care</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>😵 Heat Stroke / Dehydration</h2>
+    <ul>
+        <li>Move to shaded, cool area immediately</li>
+        <li>Sip water slowly (don't gulp)</li>
+        <li>Loosen or remove excess clothing</li>
+        <li>Apply cool, wet cloths to skin</li>
+        <li>Unconscious or confused → emergency</li>
+    </ul>
+</div>
+
+<div class="aid-card">
+    <h2>🧊 Hypothermia</h2>
+    <ul>
+        <li>Move to warm, dry shelter</li>
+        <li>Remove wet clothing, wrap in warm blankets</li>
+        <li>Warm gradually - focus on chest and core</li>
+        <li>Offer warm (not hot) liquids if conscious</li>
+        <li>Severe hypothermia needs gentle handling</li>
+    </ul>
+</div>
+
+</div>
+</div>
+
+<footer>
+    Prepared for hikers — Stay Safe • Stay Calm • Act Wisely<br>
+    <small>Remember: This guide supplements but doesn't replace professional medical help</small>
+</footer>
+
+<script>
+const aidInput = document.getElementById('aidSearchInput');
+const aidBtn = document.getElementById('aidSearchBtn');
+const searchResults = document.getElementById('searchResults');
+const allCards = document.querySelectorAll('.aid-card');
+
+function aidSearchGuide() {
+    const query = aidInput.value.toLowerCase().trim();
+    let visibleCount = 0;
+    
+    allCards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        const title = card.querySelector('h2').textContent.toLowerCase();
+        
+        if (query === '' || text.includes(query) || title.includes(query)) {
+            card.classList.remove('aid-hidden');
+            card.style.animation = 'fadeIn 0.4s ease forwards';
+            visibleCount++;
+        } else {
+            card.classList.add('aid-hidden');
+        }
+    });
+    
+    // Update search results message
+    if (query === '') {
+        searchResults.textContent = '';
+        aidBtn.textContent = 'Search Guide';
+        aidBtn.style.background = 'linear-gradient(135deg, var(--accent-light) 0%, var(--accent-dark) 100%)';
+    } else if (visibleCount === 0) {
+        searchResults.innerHTML = `No results found for "<strong>${query}</strong>"`;
+        searchResults.style.color = 'var(--danger)';
+        aidBtn.textContent = 'No Results';
+        aidBtn.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a52)';
+        setTimeout(() => {
+            aidBtn.textContent = 'Search Guide';
+            aidBtn.style.background = 'linear-gradient(135deg, var(--accent-light) 0%, var(--accent-dark) 100%)';
+        }, 2000);
+    } else {
+        searchResults.innerHTML = `Found <strong>${visibleCount}</strong> result${visibleCount !== 1 ? 's' : ''} for "<strong>${query}</strong>"`;
+        searchResults.style.color = 'var(--accent-light)';
+        aidBtn.textContent = 'Search Again';
+        aidBtn.style.background = 'linear-gradient(135deg, #ff8a5a, #c43a1f)';
+    }
+}
+
+// Event Listeners
+aidInput.addEventListener('input', aidSearchGuide);
+aidInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') aidSearchGuide();
+});
+
+// Focus search input on page load
+window.addEventListener('load', () => {
+    aidInput.focus();
+    
+    // Add slight stagger animation to cards on load
+    allCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.05}s`;
+    });
+});
+
+// Clear search button
+const clearBtn = document.createElement('button');
+clearBtn.innerHTML = '✕';
+clearBtn.style.cssText = `
+    position: absolute;
+    right: 140px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 8px;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+`;
+clearBtn.addEventListener('click', () => {
+    aidInput.value = '';
+    aidInput.focus();
+    aidSearchGuide();
+});
+clearBtn.addEventListener('mouseenter', () => {
+    clearBtn.style.opacity = '1';
+    clearBtn.style.color = 'var(--accent-light)';
+});
+clearBtn.addEventListener('mouseleave', () => {
+    clearBtn.style.opacity = '0.6';
+    clearBtn.style.color = 'var(--text-muted)';
+});
+
+document.querySelector('.aid-search-box').appendChild(clearBtn);
+</script>
+
+{% endblock %}

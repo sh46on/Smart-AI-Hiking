@@ -1,0 +1,48 @@
+{% extends 'administrator/base.html' %}
+{% load static %}
+
+
+{% block content %}
+
+
+<div class="container mt-5">    
+    <h2>Enquiries</h2>
+    <div class="card mt-4">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Website</th>
+                        <th scope="col">Message</th>
+                        <th scope="col">Date Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enquiry in enquiries %}
+                    <tr>
+                        <th scope="row">{{ forloop.counter }}</th>
+                        <td>{{ enquiry.user }}</td>
+                        <td>{{ enquiry.email }}</td>
+                        <td>{{ enquiry.phone }}</td>
+                        <td>{{ enquiry.website }}</td>
+                        <td>{{ enquiry.message }}</td>
+                        <td>{{ enquiry.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">No enquiries found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+</div>
+
+
+
+
+{% endblock %}

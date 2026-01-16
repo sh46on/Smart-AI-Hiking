@@ -1,0 +1,987 @@
+{% extends 'user/base.html' %}
+{% block content %}
+
+<style>
+:root {
+    --primary-orange: #f16e51;
+    --primary-gradient: linear-gradient(135deg, #f16e51 0%, #ff7a57 100%);
+    --nature-green: #4CAF50;
+    --background: #f7f9fc53;
+    --card: #fff;
+    --border: #e6e6e6;
+    --shadow: 0 8px 26px rgba(0,0,0,.08);
+    --hover-shadow: 0 18px 48px rgba(0,0,0,.12);
+}
+
+/* MAIN CONTAINER */
+.container-fluid {
+    padding: 40px 20px !important;
+    max-width: 1400px;
+    margin: auto;
+    min-height: 100vh;
+    background: var(--background);
+    border-radius: 15px;
+}
+
+/* ======================= SEARCH BAR ======================= */
+.search-container {
+    max-width: 800px;
+    margin: 0 auto 40px;
+    padding: 0 15px;
+}
+
+.search-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 60px;
+    padding: 8px 14px 8px 24px;
+    border: 2px solid transparent;
+    box-shadow: var(--shadow);
+    transition: all .35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-wrapper:hover {
+    box-shadow: 0 14px 40px rgba(0,0,0,.12);
+    transform: translateY(-2px);
+}
+
+.search-wrapper:focus-within {
+    border-color: var(--primary-orange);
+    box-shadow: 0 16px 45px rgba(241,110,81,.2);
+}
+
+.search-icon {
+    font-size: 22px;
+    color: #888;
+    flex-shrink: 0;
+}
+
+.search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    background: transparent;
+    padding: 12px 10px;
+    color: #333;
+}
+
+.search-input::placeholder {
+    color: #999;
+    font-weight: 500;
+}
+
+.clear-btn {
+    border: none;
+    background: #f5f5f5;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .3s ease;
+    flex-shrink: 0;
+}
+
+.clear-btn:hover {
+    background: #ffe4dc;
+    transform: rotate(90deg);
+}
+
+.search-btn {
+    background: var(--primary-gradient);
+    border: none;
+    padding: 12px 32px;
+    border-radius: 40px;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .4px;
+    cursor: pointer;
+    transition: all .3s ease;
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(241,110,81,.3);
+}
+
+.search-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(241,110,81,.4);
+}
+
+/* MOBILE */
+@media(max-width: 768px) {
+    .search-wrapper {
+        gap: 8px;
+        padding: 6px 12px 6px 18px;
+    }
+    
+    .search-btn {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+    
+    .search-input {
+        font-size: 15px;
+        padding: 10px 8px;
+    }
+}
+
+/* ======================= FILTER TAGS ======================= */
+.filter-badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    padding: 0 15px;
+}
+
+.filter-badge {
+    padding: 8px 18px;
+    border-radius: 25px;
+    background: #fff;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.filter-badge:hover {
+    background: #f8f9fa;
+    border-color: var(--primary-orange);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+
+/* ======================= AI CARD ======================= */
+.ai-card {
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border-radius: 20px;
+    padding: 24px;
+    border: 2px solid #e9ecef;
+    box-shadow: var(--shadow);
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 180px;
+}
+
+.ai-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--hover-shadow);
+    border-color: var(--primary-orange);
+}
+
+.ai-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--primary-gradient);
+    padding: 6px 14px;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    box-shadow: 0 4px 12px rgba(241,110,81,.3);
+}
+
+.ai-card h5 {
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-right: 140px;
+    font-size: 18px;
+    color: #222;
+    line-height: 1.4;
+}
+
+.ai-card p {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.6;
+    flex: 1;
+}
+
+/* ======================= TYPE SLIDER ======================= */
+.type-filter {
+    text-align: center;
+    margin: 50px 0 25px;
+}
+
+.type-btn {
+    min-width: 180px;
+    border-radius: 30px;
+    padding: 12px 28px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    margin: 0 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.type-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,.12);
+}
+
+.type-btn.public-btn.active {
+    background: var(--nature-green);
+    color: #fff;
+    border-color: var(--nature-green);
+    box-shadow: 0 6px 20px rgba(76,175,80,.3);
+}
+
+.type-btn.private-btn.active {
+    background: var(--primary-orange);
+    color: #fff;
+    border-color: var(--primary-orange);
+    box-shadow: 0 6px 20px rgba(241,110,81,.3);
+}
+
+.slide-indicators {
+    margin: 15px 0 40px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.slide-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.slide-indicator:hover {
+    background: #bbb;
+    transform: scale(1.2);
+}
+
+.slide-indicator.active {
+    background: var(--primary-orange);
+    transform: scale(1.3);
+    box-shadow: 0 0 12px rgba(241,110,81,.4);
+}
+
+.trails-container {
+    position: relative;
+    min-height: 500px;
+    width: 100%;
+}
+
+.trails-section {
+    position: absolute;
+    width: 100%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                opacity 0.4s ease,
+                visibility 0.4s ease;
+    pointer-events: none;
+}
+
+.trails-section.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    position: relative;
+    pointer-events: all;
+}
+
+/* Section Headers */
+.trails-section h3 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ======================= IMPROVED CARD DESIGN ======================= */
+.trail-card {
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,.08);
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+    transition: all .35s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.trail-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(0,0,0,.15);
+    border-color: rgba(241,110,81,.3);
+}
+
+.trail-img-container {
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.trail-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s cubic-bezier(0.4, 0, 0.2, 1);
+    display: block;
+}
+
+.trail-card:hover .trail-img {
+    transform: scale(1.08);
+}
+
+.trail-img-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,.4) 0%, transparent 50%, rgba(0,0,0,.2) 100%);
+    opacity: .7;
+    transition: opacity .3s ease;
+}
+
+.trail-card:hover .trail-img-container::after {
+    opacity: .5;
+}
+
+.trail-body {
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.trail-body h5 {
+    font-weight: 700;
+    margin: 0;
+    color: #222;
+    font-size: 19px;
+    line-height: 1.3;
+    min-height: 52px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.meta-line {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+}
+
+.meta-line i {
+    color: var(--primary-orange);
+}
+
+/* Difficulty Badge - Repositioned */
+.difficulty-badge {
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    flex-shrink: 0;
+    letter-spacing: .5px;
+}
+
+.difficulty-easy {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+    border: 2px solid #b1dfbb;
+}
+
+.difficulty-moderate {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+    color: #856404;
+    border: 2px solid #ffd966;
+}
+
+.difficulty-hard {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+    border: 2px solid #f1aeb5;
+}
+
+/* Button Row - Improved Layout */
+.btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.btn-primary-custom,
+.btn-book {
+    border: none;
+    padding: 13px 10px;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+    color: #fff !important;
+    text-decoration: none;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    flex-shrink: 0;
+    letter-spacing: .3px;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    box-shadow: 0 4px 15px rgba(45,55,72,.2);
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(45,55,72,.3);
+}
+
+.btn-book {
+    background: var(--primary-gradient);
+    box-shadow: 0 4px 15px rgba(241,110,81,.25);
+}
+
+.btn-book:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(241,110,81,.4);
+}
+
+/* Reviews Button - Full Width */
+.btn-reviews {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+    color: #333 !important;
+    box-shadow: 0 4px 15px rgba(255,215,0,.2);
+    border: 2px solid #ffd700;
+    padding: 13px 10px;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    margin-top: 4px;
+    letter-spacing: .3px;
+}
+
+.btn-reviews:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255,215,0,.35);
+    background: linear-gradient(135deg, #ffed4e 0%, #ffd700 100%);
+}
+
+.btn-reviews i {
+    font-size: 16px;
+}
+
+/* Private Trail Button */
+.private-trail-btn {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
+    box-shadow: 0 4px 15px rgba(139,92,246,.25) !important;
+}
+
+.private-trail-btn:hover {
+    box-shadow: 0 8px 25px rgba(139,92,246,.4) !important;
+}
+
+/* Empty States */
+.empty-state {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 24px;
+    padding: 60px 30px;
+    margin-top: 20px;
+    text-align: center;
+    border: 2px dashed #dee2e6;
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: #adb5bd;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.empty-state p {
+    font-size: 18px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+}
+
+.empty-state small {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+/* ======================= GRID SYSTEM ======================= */
+.row.g-3 {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    margin-right: -12px !important;
+    margin-left: -12px !important;
+}
+
+.row.g-3 > [class*="col-"] {
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+    margin-bottom: 24px !important;
+}
+
+/* Column widths */
+@media (min-width: 576px) {
+    .col-sm-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (min-width: 992px) {
+    .col-lg-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .col-xl-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 991px) {
+    .col-lg-4 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 25px 15px !important;
+    }
+    
+    .trail-img-container {
+        height: 200px;
+    }
+    
+    .trail-body {
+        padding: 20px;
+        gap: 10px;
+    }
+    
+    .trail-body h5 {
+        font-size: 17px;
+        min-height: auto;
+    }
+    
+    .trails-section h3 {
+        font-size: 22px;
+        margin-bottom: 25px;
+    }
+    
+    .btn-row {
+        gap: 8px;
+    }
+    
+    .type-filter {
+        margin: 35px 0 20px;
+    }
+    
+    .type-btn {
+        min-width: 150px;
+        padding: 10px 22px;
+        font-size: 14px;
+        margin: 0 5px;
+    }
+    
+    .col-sm-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .trail-img-container {
+        height: 180px;
+    }
+    
+    .trail-body {
+        padding: 18px;
+    }
+    
+    .trail-body h5 {
+        font-size: 16px;
+        min-height: auto;
+    }
+    
+    .btn-primary-custom,
+    .btn-book,
+    .btn-reviews {
+        padding: 11px 8px;
+        font-size: 13px;
+        min-height: 42px;
+    }
+    
+    .empty-state {
+        padding: 40px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+    }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.trail-card {
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.trail-card:nth-child(1) { animation-delay: 0.05s; }
+.trail-card:nth-child(2) { animation-delay: 0.1s; }
+.trail-card:nth-child(3) { animation-delay: 0.15s; }
+.trail-card:nth-child(4) { animation-delay: 0.2s; }
+.trail-card:nth-child(5) { animation-delay: 0.25s; }
+.trail-card:nth-child(6) { animation-delay: 0.3s; }
+.trail-card:nth-child(7) { animation-delay: 0.35s; }
+.trail-card:nth-child(8) { animation-delay: 0.4s; }
+
+/* Ensure container expands */
+.container-fluid {
+    padding-bottom: 60px !important;
+}
+</style>
+
+<div class="container-fluid">
+
+    <!-- SEARCH -->
+    <div class="search-container">
+        <form method="GET" class="search-wrapper">
+            <i class="search-icon bi bi-search"></i>
+
+            <input type="text"
+                   name="q"
+                   id="searchInput"
+                   class="search-input"
+                   placeholder="Search beautiful treks, difficulty or destinations..."
+                   value="{{ request.GET.q|default:'' }}">
+
+            {% if request.GET.q %}
+            <button type="button" onclick="clearSearch()" class="clear-btn">✖</button>
+            {% endif %}
+ 
+            <button type="submit" class="search-btn">Search</button>
+        </form>
+    </div>
+
+    {% if request.GET.q %}
+    <div class="filter-badges">
+        <div class="filter-badge" onclick="clearSearch()">❌ Clear Filter</div>
+        <div class="filter-badge" onclick="setSearch('easy')">🟢 Easy</div>
+        <div class="filter-badge" onclick="setSearch('moderate')">🟡 Moderate</div>
+        <div class="filter-badge" onclick="setSearch('hard')">🔴 Hard</div>
+    </div>
+    {% endif %}
+
+    <!-- AI SUGGESTIONS -->
+    <div class="row g-3">
+        {% if ai_suggestions %}
+            {% for item in ai_suggestions %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="ai-card">
+                    <span class="ai-badge">✨ AI Recommended</span>
+                    <h5>{{ item.name }}</h5>
+                    <p>{{ item.reason }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="bi bi-robot"></i>
+                <p>No AI Recommendations Yet</p>
+                <small>Explore treks and get personalized suggestions</small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- TYPE TOGGLE -->
+    <div class="type-filter">
+        <button class="type-btn public-btn active" onclick="slideToTrails('public')">
+            🌲 Public Treks
+        </button>
+        <button class="type-btn private-btn" onclick="slideToTrails('private')">
+            🔒 Private Treks
+        </button>
+    </div>
+
+    <div class="slide-indicators">
+        <div class="slide-indicator active" onclick="slideToTrails('public')"></div>
+        <div class="slide-indicator" onclick="slideToTrails('private')"></div>
+    </div>
+
+    <!-- SLIDER CONTAINER -->
+    <div class="trails-container">
+
+        <!-- PUBLIC TRAILS -->
+        <div id="public-trails" class="trails-section active">
+            <h3>
+                <span>🌲 Public Treks</span>
+                <span style="margin-left: auto; font-size: 18px; color: #666; font-weight: 600;">{{ public_trails|length }} Available</span>
+            </h3>
+
+            <div class="row g-3">
+                {% for t in public_trails %}
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="trail-card">
+                        <div class="trail-img-container">
+                            <img src="{{ t.image.url }}" class="trail-img" alt="{{ t.name }}">
+                        </div>
+                        <div class="trail-body">
+                            <h5>{{ t.name }}</h5>
+                            
+                            <span class="difficulty-badge 
+                                {% if t.difficulty == 'easy' %}difficulty-easy
+                                {% elif t.difficulty == 'moderate' %}difficulty-moderate
+                                {% else %}difficulty-hard{% endif %}">
+                                <i class="bi bi-activity"></i> {{ t.difficulty|title }}
+                            </span>
+
+                            <p class="meta-line">
+                                <i class="bi bi-signpost-2"></i> {{ t.length_km }} km
+                                {% if t.elevation_gain_m %}
+                                • <i class="bi bi-mountain"></i> {{ t.elevation_gain_m }}m gain
+                                {% endif %}
+                            </p>
+
+                            <div class="btn-row">
+                                <a href="{% url 'view_trail' t.id %}" class="btn-primary-custom">
+                                    <i class="bi bi-eye-fill"></i> View
+                                </a>
+                                <a href="{% url 'create_plan' t.id %}" class="btn-book">
+                                    <i class="bi bi-calendar-check-fill"></i> Plan
+                                </a>
+                                <a href="{% url 'user_reviews' t.id %}" class="btn-reviews">
+                                    <i class="bi bi-star-fill"></i> Reviews
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="bi bi-tree"></i>
+                        <p>No Public Treks Available</p>
+                        <small>Check back soon for new hiking adventures!</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- PRIVATE TRAILS -->
+        <div id="private-trails" class="trails-section">
+            <h3>
+                <span>🔒 Private Treks</span>
+                <span style="margin-left: auto; font-size: 18px; color: #666; font-weight: 600;">{{ private_trails|length }} Available</span>
+            </h3>
+
+            <div class="row g-3">
+                {% for t in private_trails %}
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="trail-card">
+                        <div class="trail-img-container">
+                            <img src="{{ t.image.url }}" class="trail-img" alt="{{ t.name }}">
+                        </div>
+                        <div class="trail-body">
+                            <h5>{{ t.name }}</h5>
+
+                            <span class="difficulty-badge" style="background: linear-gradient(135deg, #e9d5ff 0%, #ddd6fe 100%); color: #6b21a8; border: 2px solid #c4b5fd;">
+                                <i class="bi bi-shield-lock-fill"></i> Private
+                            </span>
+
+                            <p class="meta-line">
+                                <i class="bi bi-lock-fill"></i> Access required to view details
+                            </p>
+
+                            <div class="btn-row">
+                                <a href="{% url 'view_trail' t.id %}" class="btn-primary-custom">
+                                    <i class="bi bi-eye-fill"></i> Preview
+                                </a>
+                                <a href="{% url 'request_privateTrail_access' t.id %}" class="btn-book private-trail-btn">
+                                    <i class="bi bi-key-fill"></i> Request
+                                </a>
+                                <a href="{% url 'user_reviews' t.id %}" class="btn-reviews">
+                                    <i class="bi bi-star-fill"></i> Reviews
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="bi bi-lock"></i>
+                        <p>No Private Treks Available</p>
+                        <small>Private treks require special access permission</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function setSearch(v) {
+    document.getElementById('searchInput').value = v;
+    document.querySelector('form').submit();
+}
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.querySelector('form').submit();
+}
+
+/* ENHANCED SLIDE LOGIC */
+let current = "public";
+
+function slideToTrails(type) {
+    if (current === type) return;
+
+    const publicEl = document.getElementById('public-trails');
+    const privateEl = document.getElementById('private-trails');
+    const buttons = document.querySelectorAll('.type-btn');
+    const dots = document.querySelectorAll('.slide-indicator');
+
+    // Update UI elements
+    buttons.forEach(btn => btn.classList.remove('active'));
+    dots.forEach(dot => dot.classList.remove('active'));
+
+    if (type === "public") {
+        // Move private section out
+        privateEl.style.transform = 'translateX(100%)';
+        privateEl.style.opacity = '0';
+        privateEl.style.visibility = 'hidden';
+        privateEl.classList.remove('active');
+        
+        // Move public section in
+        setTimeout(() => {
+            publicEl.style.transform = 'translateX(0)';
+            publicEl.style.opacity = '1';
+            publicEl.style.visibility = 'visible';
+            publicEl.classList.add('active');
+        }, 50);
+        
+        // Update indicators
+        document.querySelector(".public-btn").classList.add("active");
+        dots[0].classList.add("active");
+    } else {
+        // Move public section out
+        publicEl.style.transform = 'translateX(-100%)';
+        publicEl.style.opacity = '0';
+        publicEl.style.visibility = 'hidden';
+        publicEl.classList.remove('active');
+        
+        // Move private section in
+        setTimeout(() => {
+            privateEl.style.transform = 'translateX(0)';
+            privateEl.style.opacity = '1';
+            privateEl.style.visibility = 'visible';
+            privateEl.classList.add('active');
+        }, 50);
+        
+        // Update indicators
+        document.querySelector(".private-btn").classList.add("active");
+        dots[1].classList.add("active");
+    }
+
+    current = type;
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Set initial state
+    const publicEl = document.getElementById('public-trails');
+    if (publicEl) {
+        publicEl.style.transform = 'translateX(0)';
+        publicEl.style.opacity = '1';
+        publicEl.style.visibility = 'visible';
+    }
+});
+
+// Handle window resize
+window.addEventListener('resize', function() {
+    const activeSection = document.querySelector('.trails-section.active');
+    if (activeSection) {
+        activeSection.style.transform = 'translateX(0)';
+        activeSection.style.opacity = '1';
+    }
+});
+</script>
+
+{% endblock %}

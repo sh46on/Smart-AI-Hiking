@@ -1,0 +1,212 @@
+{% extends 'user/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+/* ================== PROFILE CARD ================== */
+.profile-card {
+    border-radius: 20px;
+    padding: 35px 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    background: rgb(255, 255, 255, 0.5);
+    transition: all 0.3s ease;
+}
+
+.profile-card:hover {
+    box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+}
+
+.profile-photo-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-photo {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #e9ecef;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.profile-photo-wrapper:hover .profile-photo {
+    transform: scale(1.05);
+}
+
+/* Camera overlay */
+.camera-icon {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: #4a6bff;
+    color: white;
+    border-radius: 50%;
+    padding: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #fff;
+    transition: all 0.3s ease;
+}
+
+.camera-icon:hover {
+    background: #3a56d1;
+    transform: scale(1.2);
+}
+
+h2 {
+    font-weight: 700;
+    color: #1a1a1a;
+    letter-spacing: 0.5px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+input.form-control, select.form-select, textarea.form-control {
+    border-radius: 12px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input.form-control:focus, select.form-select:focus, textarea.form-control:focus {
+    border-color: #4a6bff;
+    box-shadow: 0 0 8px rgba(74,107,255,0.2);
+    outline: none;
+}
+
+.btn-primary {
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(74,107,255,0.3);
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .profile-card {
+        padding: 25px 15px;
+    }
+}
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <!-- <h2 class="text-center mb-4">Edit Profile</h2> -->
+
+            <!-- Success Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="profile-card">
+                {% csrf_token %}
+
+                <!-- Profile Photo -->
+                <div class="text-center mb-4">
+                    <div class="profile-photo-wrapper">
+                        {% if user_profile.profile_photo %}
+                            <img src="{{ user_profile.profile_photo.url }}" class="profile-photo" id="profilePreview">
+                        {% else %}
+                            <img src="{% static 'images/dummy_profile.jpg' %}" class="profile-photo" id="profilePreview">
+                        {% endif %}
+                        <!-- Camera Icon -->
+                        <label for="profilePhotoInput" class="camera-icon">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                    </div>
+                    <input type="file" id="profilePhotoInput" name="profile_photo" accept="image/*" style="display:none;">
+                </div>
+
+                <!-- Name & Username -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Display Name</label>
+                        <input type="text" name="display_name" value="{{ user_profile.display_name }}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" value="{{ user.username }}" class="form-control" readonly>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" value="{{ user.email }}" class="form-control" readonly>
+                </div>
+
+                <!-- DOB & Distance Unit -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" name="dob" value="{{ user_profile.dob|date:'Y-m-d' }}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Distance Unit</label>
+                        <select name="distance_unit" class="form-control form-select">
+                            <option value="km" {% if user_profile.preferred_distance_unit == "km" %}selected{% endif %}>km</option>
+                            <option value="mi" {% if user_profile.preferred_distance_unit == "mi" %}selected{% endif %}>mi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Place -->
+                <div class="mb-3">
+                    <label class="form-label">Place</label>
+                    <input type="text" name="place" value="{{ user_profile.place }}" class="form-control">
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="mb-3">
+                    <label class="form-label">Emergency Contact</label>
+                    <input type="text" name="emergency_contact" value="{{ user_profile.emergency_contact }}" class="form-control">
+                </div>
+
+                <!-- Bio -->
+                <div class="mb-4">
+                    <label class="form-label">Bio</label>
+                    <textarea name="bio" class="form-control" rows="3" placeholder="Tell us about yourself...">{{ user_profile.bio }}</textarea>
+                </div>
+                <div class="mb-4 " style="padding:10px; margin-bottom: 10px;">
+                    <button style="float: left;" type="reset" class="btn btn-warning w-100 py-2">Reset</button>
+                    <button style="float: right;" type="submit" class="btn btn-success w-100 py-2">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JS Live Preview -->
+<script>
+    const fileInput = document.getElementById('profilePhotoInput');
+    const preview = document.getElementById('profilePreview');
+
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if(file){
+            const reader = new FileReader();
+            reader.onload = function(e){
+                preview.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}

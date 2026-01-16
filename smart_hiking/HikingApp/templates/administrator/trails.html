@@ -1,0 +1,280 @@
+{% extends 'administrator/base.html' %}
+{% block content %}
+
+<style>
+    .slide-container {
+        width: 80%;
+        max-width: 1200px;
+        margin: 40px auto; /* centers the container */
+        overflow: hidden;
+        min-height: 1200px;
+
+    }
+    
+    .slides {
+        display: flex;
+        transition: transform 0.4s ease;
+        width: 200%; /* two slides side-by-side */
+    }
+    
+    .slide {
+        width: 50%;
+        padding: 30px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.5);
+        margin-right: 20px;
+    }
+    
+    .slide h2 {
+        margin-bottom: 20px;
+        font-weight: 600;
+        text-align: center;
+    }
+    
+    /* Switch buttons */
+    .switch-buttons {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    
+    .switch-buttons button {
+        background-color: #f16e51;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 6px;
+        margin: 0 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .switch-buttons button:hover {
+        background: #357ac8;
+    }
+
+    #btn-manage-bookings {
+        background-color: #f16e51;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 6px;
+        margin: 0 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+
+    /* Table styles */
+    .trail-table {
+        width: 100%;
+        border-collapse: collapse;
+        height: auto;
+    }
+
+    .trail-table th {
+        background: #4A90E2;
+        color: white;
+        padding: 14px;
+        text-align: left;
+    }
+
+    .trail-table td {
+        padding: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .trail-table tr:hover td {
+        background: #f5faff;
+    }
+
+    /* Form styles */
+    .form-input, textarea, select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #fafafa;
+        font-size: 15px;
+    }
+
+    #map {
+        width: 100%;
+        height: 300px;
+        border-radius: 8px;
+        border: 2px solid #ccc;
+        margin-bottom: 15px;
+    }
+
+    @media (max-width: 1000px) {
+        .slides {
+            flex-direction: column;
+            width: 100%;
+        }
+        .slide {
+            width: 100%;
+            margin-right: 0;
+            margin-bottom: 25px;
+        }
+    }
+
+    .form-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    flex: 1;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+</style>
+
+<!-- Slide Buttons -->
+<div class="switch-buttons">
+    <button onclick="showSlide(0)">View Trails</button>
+    <button onclick="showSlide(1)">Add Trail</button>
+    <a href="{% url 'manage_trail_bookings' %}" id="btn-manage-bookings" style="background: #f16e51; height: 45px;">Manage Bookings</a>
+    <style>
+        #btn-manage-bookings:hover {
+            background: #357ac8 !important;
+        }
+    </style>
+</div>
+
+<div class="slide-container"  style="margin-bottom: 0px;" >
+    <div class="slides" id="slides">
+
+        <!-- Slide 1: Trails Table -->
+        <div class="slide">
+    {% if messages %}
+        <div class="messages" style="text-align: center;width: 60%;" >
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+    </div>
+    {% endif %}
+            <h2>Existing Trails</h2>
+            
+            <table class="trail-table">
+                <tr>
+                    <th>Name</th>
+                    <th>Image</th>
+                    <th>Difficulty</th>
+                    <th>Length</th>
+                    <th>Elevation</th>
+                    <th>Public</th>
+                    <th>Actions</th>
+                </tr>
+                {% for t in trails %}
+                <tr>
+                    <td>{{ t.name }}</td>
+                    <td>
+                        {% if t.image %}
+                            <img src="{{ t.image.url }}" alt="{{ t.name }}" style="width: 100px; height: auto; border-radius: 8px;">
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+                    <td>{{ t.difficulty }}</td>
+                    <td>{{ t.length_km }} km</td>
+                    <td>{{ t.elevation_gain_m }} m</td>
+                    <td>{{ t.is_public }}</td>
+                    <td>
+                        <!-- Add action buttons here, e.g., Edit, Delete -->
+                        <a href="{% url 'edit_trail' t.id %}" class="btn btn-primary" >Edit</a> |
+                        <a href="{% url 'delete_trail' t.id %}" class="btn btn-danger" >Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center;">No trails added yet.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- Slide 2: Add Form -->
+        <div class="slide">
+            <h2>Add New Trail</h2>
+            <form method="post" action="{% url 'trails' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <input type="text" name="name" class="form-input" placeholder="Trail Name" required>
+                <textarea name="description" class="form-input" rows="4" placeholder="Description" required></textarea>
+
+                   <div class="form-row">
+
+    <div class="form-group">
+        <select name="difficulty" class="form-input" required>
+            <option value="" disabled selected>Select Difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="moderate">Moderate</option>
+            <option value="hard">Hard</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <input type="file" name="image" class="form-input">
+    </div>
+</div>
+
+
+
+                <input type="number" step="0.1" name="length_km" class="form-input" placeholder="Length (km)" required>
+                <input type="number" name="elevation_gain_m" class="form-input" placeholder="Elevation Gain (m)" required>
+
+                <label><input type="checkbox" name="is_public"> Public Trail</label>
+                <br><br>
+
+                <div id="map"></div>
+                <input type="hidden" name="path" id="path-input" required>
+
+                <button type="submit" class="btn-submit" style="width:100%; padding:12px; background:#4A90E2; color:#fff; border:none; border-radius:6px;">
+                    Add Trail
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- Leaflet Scripts -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    function showSlide(index) {
+        document.getElementById("slides").style.transform = `translateX(-${index * 50}%)`;
+    }
+
+    // Map logic
+    let map = L.map("map").setView([10.8505, 76.2711], 10);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+
+    let marker = null;
+    map.on("click", function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+
+        if(marker) map.removeLayer(marker);
+        marker = L.marker([lat, lng]).addTo(map);
+
+        document.getElementById("path-input").value = JSON.stringify({ path: { latitude: lat, longitude: lng } });
+    });
+</script>
+
+{% endblock %}

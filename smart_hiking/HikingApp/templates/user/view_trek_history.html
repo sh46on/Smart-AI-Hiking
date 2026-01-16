@@ -1,0 +1,79 @@
+{% extends 'user/base.html' %}
+
+
+
+{% block content %}
+
+
+<style>
+/* ---------- Page ---------- */
+.container {
+    max-width: 1200px;
+    margin-bottom: 30px;
+}
+/* ---------- Table ---------- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.table th, .table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+.table th {
+    background-color: #f4f4f4;
+    font-weight: 600;
+}
+.table tbody tr:hover {
+    background-color: #f1f7ff;
+}
+</style>
+
+<div class="container">
+    <h2 class="text-center mb-4">Trek History</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Trail Name</th>
+                <th>Planned Start</th>
+                <th>Planned End</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% now "Y-m-d H:i" as current_time %}
+            {% for plan in hike_plans %}
+            <tr>
+                <td>{{ plan.trail.name }}</td>
+                <td>{{ plan.planned_start|date:"M d, Y H:i" }}</td>
+                <td>
+                    {% if plan.planned_end %}
+                        {{ plan.planned_end|date:"M d, Y H:i" }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if plan.planned_end %}
+                        {% if plan.planned_end|date:"Y-m-d H:i" <= current_time %}
+                            Completed
+                        {% else %}
+                            Ongoing
+                        {% endif %}
+                    {% else %}
+                        Ongoing
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center">No trek history available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
