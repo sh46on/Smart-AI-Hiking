@@ -1,4 +1,4 @@
-# Smart Hiking App
+# Smart Ai Hiking App
 
 Smart Hiking is a full-stack Django + ASGI application designed to assist hikers and trekkers with AI-powered planning, safety insights, and real-time assistance.
 The platform combines route intelligence, weather awareness, device battery prediction, and AI recommendations to deliver a safer and smarter hiking experience.
