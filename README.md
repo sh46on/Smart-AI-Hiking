@@ -276,6 +276,11 @@ python manage.py migrate
 <img width="1503" height="745" alt="Screenshot 2026-01-25 192053" src="https://github.com/user-attachments/assets/d467c5c4-5d23-463c-bd08-59af8a91f455" />
 
 ---
+## 12. Weather & Battery Predictions (+6 Hours)
+
+<img width="1052" height="880" alt="Screenshot 2026-01-25 192538" src="https://github.com/user-attachments/assets/3edfda8f-a625-48d1-bf62-f9e0d71ba3d4" />
+
+---
 
 ## Troubleshooting
 - Ensure Redis is running for WebSockets.
